@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physynth.org/schemas/annotation/1.0",
+  "title": "PhySynth Canonical Annotation",
+  "type": "object",
+  "required": [
+    "schema_version", "dataset_id", "experiment_id", "pair_id", "sample_id",
+    "variant", "labels", "temporal", "objects", "frames", "events",
+    "relationships", "render", "simulation", "reproducibility"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "dataset_id": { "type": "string", "minLength": 1 },
+    "experiment_id": { "type": "string", "minLength": 1 },
+    "pair_id": { "type": "string", "pattern": "^pair_[0-9]{6}$" },
+    "sample_id": { "type": "string", "minLength": 1 },
+    "variant": { "enum": ["correct", "incorrect"] },
+    "labels": {
+      "type": "object",
+      "required": ["validity", "major_category", "subtype"],
+      "properties": {
+        "validity": { "enum": ["VALID", "INVALID"] },
+        "major_category": {
+          "enum": ["RIGID_BODY", "LIGHTING_SHADOW", "TEMPORAL_CAUSAL"]
+        },
+        "subtype": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "temporal": {
+      "type": "object",
+      "required": [
+        "total_frames", "fps", "violation_start_frame", "violation_end_frame",
+        "cause_frame", "expected_effect_frame", "observed_effect_frame"
+      ],
+      "properties": {
+        "total_frames": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "number", "exclusiveMinimum": 0 },
+        "violation_start_frame": { "$ref": "#/$defs/nullableFrame" },
+        "violation_end_frame": { "$ref": "#/$defs/nullableFrame" },
+        "cause_frame": { "$ref": "#/$defs/nullableFrame" },
+        "expected_effect_frame": { "$ref": "#/$defs/nullableFrame" },
+        "observed_effect_frame": { "$ref": "#/$defs/nullableFrame" }
+      },
+      "additionalProperties": false
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["object_id", "object_class"],
+        "properties": {
+          "object_id": { "type": "string", "pattern": "^object_[0-9]{3,}$" },
+          "object_class": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "frames": { "type": "array", "items": { "type": "object" } },
+    "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+    "relationships": { "type": "array", "items": { "type": "object" } },
+    "render": { "type": "object" },
+    "simulation": { "type": "object" },
+    "reproducibility": {
+      "type": "object",
+      "required": [
+        "dataset_seed", "pair_seed", "blender_version", "generator_version",
+        "script_sha256", "taxonomy_version", "generated_at"
+      ],
+      "properties": {
+        "dataset_seed": { "type": "integer" },
+        "pair_seed": { "type": "integer" },
+        "blender_version": { "type": "string" },
+        "generator_version": { "type": "string" },
+        "script_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "taxonomy_version": { "type": "string" },
+        "generated_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "nullableFrame": {
+      "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+    },
+    "event": {
+      "type": "object",
+      "required": ["event_id", "type", "frame", "participants"],
+      "properties": {
+        "event_id": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
+        "type": { "type": "string", "minLength": 1 },
+        "frame": { "type": "integer", "minimum": 1 },
+        "participants": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

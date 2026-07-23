@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physynth.org/schemas/pair/1.0",
+  "title": "PhySynth Pair Metadata",
+  "type": "object",
+  "required": [
+    "schema_version", "pair_id", "correct_sample_id", "incorrect_sample_id",
+    "base_seed", "split", "expected_media", "dummy_artifacts"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "pair_id": { "type": "string", "pattern": "^pair_[0-9]{6}$" },
+    "correct_sample_id": { "type": "string", "pattern": "^pair_[0-9]{6}_correct$" },
+    "incorrect_sample_id": { "type": "string", "pattern": "^pair_[0-9]{6}_incorrect$" },
+    "base_seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "split": { "enum": ["train", "validation", "test"] },
+    "expected_media": {
+      "type": "object",
+      "required": ["total_frames", "fps", "width", "height"],
+      "properties": {
+        "total_frames": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "number", "exclusiveMinimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "dummy_artifacts": { "const": true }
+  },
+  "additionalProperties": false
+}

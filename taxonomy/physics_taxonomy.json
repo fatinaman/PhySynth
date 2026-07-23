@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "taxonomy_version": "1.0.0",
+  "validity": ["VALID", "INVALID"],
+  "categories": [
+    {
+      "id": "RIGID_BODY",
+      "name": "Rigid Body / Collision Physics",
+      "subtypes": [
+        { "id": "OBJECT_INTERPENETRATION", "name": "Object interpenetration" },
+        { "id": "GRAVITY_VIOLATION", "name": "Gravity violation" },
+        { "id": "IMPOSSIBLE_COLLISION_RESPONSE", "name": "Impossible collision response" },
+        { "id": "MOMENTUM_TRANSFER_VIOLATION", "name": "Momentum-transfer violation" },
+        { "id": "SUPPORT_STABILITY_VIOLATION", "name": "Support/stability violation" },
+        { "id": "FRICTION_ROLLING_VIOLATION", "name": "Friction/rolling violation" }
+      ]
+    },
+    {
+      "id": "LIGHTING_SHADOW",
+      "name": "Lighting / Shadow Physics",
+      "subtypes": [
+        { "id": "WRONG_SHADOW_DIRECTION", "name": "Wrong shadow direction" },
+        { "id": "MISSING_SHADOW", "name": "Missing shadow" },
+        { "id": "SHADOW_BEFORE_MOVEMENT", "name": "Shadow changes before movement" },
+        { "id": "DETACHED_SHADOW", "name": "Detached shadow" },
+        { "id": "IMPOSSIBLE_SHADOW_DEFORMATION", "name": "Impossible shadow deformation or scale" }
+      ]
+    },
+    {
+      "id": "TEMPORAL_CAUSAL",
+      "name": "Temporal / Causal Physics",
+      "subtypes": [
+        { "id": "EFFECT_BEFORE_CAUSE", "name": "Effect before collision/cause" },
+        { "id": "MOTION_BEFORE_FORCE", "name": "Motion before applied force" },
+        { "id": "RESPONSE_WITHOUT_CAUSE", "name": "Object response without cause" },
+        { "id": "CAUSE_WITHOUT_EFFECT", "name": "Cause without expected effect" },
+        { "id": "DISCONTINUOUS_TELEPORTATION", "name": "Discontinuous teleportation" },
+        { "id": "REVERSED_LOCAL_EVENT_ORDER", "name": "Reversed local event order" }
+      ]
+    }
+  ]
+}

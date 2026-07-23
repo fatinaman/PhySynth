@@ -1,0 +1,39 @@
+{
+  "name": "physynth-studio",
+  "version": "0.7.1",
+  "private": true,
+  "description": "Portable research tooling for paired synthetic physics video datasets",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "test": "tsx --test tests/*.test.js tests/*.test.ts",
+    "test:blender": "tsx tests/integration/blender-smoke.ts",
+    "test:script-validation": "tsx tests/integration/script-validation.ts",
+    "test:dataset": "tsx tests/integration/dataset-run.ts",
+    "test:dataset-failure": "tsx tests/integration/dataset-run.ts --fail=3",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.56.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.2",
+    "electron": "^36.4.0",
+    "electron-vite": "^3.1.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

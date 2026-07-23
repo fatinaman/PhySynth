@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physynth.org/schemas/experiment/1.0",
+  "title": "PhySynth Experiment Configuration",
+  "type": "object",
+  "required": [
+    "schemaVersion", "experimentId", "experimentName", "dataset", "source",
+    "video", "violation", "annotations", "splits", "render", "execution", "output",
+    "exporters"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "experimentId": { "type": "string", "minLength": 1 },
+    "experimentName": { "type": "string", "minLength": 1 },
+    "dataset": {
+      "type": "object",
+      "required": ["name", "pairCount", "seed", "balance"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "pairCount": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer" },
+        "balance": {
+          "type": "object",
+          "required": ["validPercent", "invalidPercent"],
+          "properties": {
+            "validPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+            "invalidPercent": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "scriptId", "scriptName", "scriptSha256", "source"],
+          "properties": {
+            "type": { "const": "CUSTOM_SCRIPT" },
+            "scriptId": { "type": "string", "minLength": 1 },
+            "scriptName": { "type": "string", "minLength": 1 },
+            "scriptSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "source": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "templateId", "templateVersion", "parameters"],
+          "properties": {
+            "type": { "const": "BUILT_IN_TEMPLATE" },
+            "templateId": { "type": "string", "minLength": 1 },
+            "templateVersion": { "type": "string", "minLength": 1 },
+            "parameters": { "type": "object" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "video": {
+      "type": "object",
+      "required": ["totalFrames", "fps", "fpsPreset", "resolution"],
+      "properties": {
+        "totalFrames": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "number", "minimum": 1, "maximum": 240 },
+        "fpsPreset": { "enum": [24, 25, 30, "CUSTOM"] },
+        "resolution": {
+          "type": "object",
+          "required": ["preset", "width", "height"],
+          "properties": {
+            "preset": { "enum": ["480P", "720P", "1080P", "CUSTOM"] },
+            "width": { "type": "integer", "minimum": 16, "maximum": 16384 },
+            "height": { "type": "integer", "minimum": 16, "maximum": 16384 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "violation": {
+      "type": "object",
+      "required": ["majorCategory", "subtype", "timing"],
+      "properties": {
+        "majorCategory": {
+          "enum": ["RIGID_BODY", "LIGHTING_SHADOW", "TEMPORAL_CAUSAL"]
+        },
+        "subtype": { "type": "string", "minLength": 1 },
+        "timing": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["mode", "startFrame", "endFrame"],
+              "properties": {
+                "mode": { "const": "EXPLICIT_FRAMES" },
+                "startFrame": { "type": "integer", "minimum": 1 },
+                "endFrame": { "type": "integer", "minimum": 1 }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["mode", "startMin", "startMax", "durationMin", "durationMax"],
+              "properties": {
+                "mode": { "const": "RANDOM_RANGE" },
+                "startMin": { "type": "integer", "minimum": 1 },
+                "startMax": { "type": "integer", "minimum": 1 },
+                "durationMin": { "type": "integer", "minimum": 1 },
+                "durationMax": { "type": "integer", "minimum": 1 }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["mode", "minPercent", "maxPercent"],
+              "properties": {
+                "mode": { "const": "TEMPORAL_RATIO" },
+                "minPercent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+                "maxPercent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "type": "object",
+      "required": ["selected"],
+      "properties": {
+        "selected": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "splits": {
+      "type": "object",
+      "required": ["train", "validation", "test"],
+      "properties": {
+        "train": { "type": "number", "minimum": 0, "maximum": 100 },
+        "validation": { "type": "number", "minimum": 0, "maximum": 100 },
+        "test": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "additionalProperties": false
+    },
+    "render": {
+      "type": "object",
+      "required": ["engine", "samples", "codec"],
+      "properties": {
+        "engine": { "enum": ["BLENDER_EEVEE_NEXT", "CYCLES"] },
+        "samples": { "type": "integer", "minimum": 1 },
+        "codec": { "const": "H264" }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "required": ["concurrency"],
+      "properties": { "concurrency": { "type": "integer", "minimum": 1 } },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "required": ["rootDirectory"],
+      "properties": { "rootDirectory": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "exporters": {
+      "type": "array",
+      "prefixItems": [{ "const": "CANONICAL_JSON" }],
+      "items": false,
+      "minItems": 1,
+      "maxItems": 1,
+      "contains": { "const": "CANONICAL_JSON" },
+      "minContains": 1
+    }
+  },
+  "additionalProperties": false
+}

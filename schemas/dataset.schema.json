@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physynth.org/schemas/dataset/1.0",
+  "title": "PhySynth Dataset Metadata",
+  "type": "object",
+  "required": [
+    "schema_version", "dataset_id", "dataset_name", "created_at",
+    "application_version", "taxonomy_version", "experiment",
+    "requested_pair_count", "published_pair_count", "frame_convention",
+    "annotation_schema_version", "dummy_artifacts"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "dataset_id": { "type": "string", "pattern": "^dataset_[a-f0-9]{16}$" },
+    "dataset_name": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "application_version": { "type": "string", "minLength": 1 },
+    "taxonomy_version": { "type": "string", "minLength": 1 },
+    "experiment": { "type": "string", "pattern": "^experiments/.+\\.physynth\\.json$" },
+    "requested_pair_count": { "type": "integer", "minimum": 1 },
+    "published_pair_count": { "type": "integer", "minimum": 0 },
+    "frame_convention": { "const": "ONE_BASED_INCLUSIVE" },
+    "annotation_schema_version": { "const": "1.0" },
+    "dummy_artifacts": { "const": true }
+  },
+  "additionalProperties": false
+}

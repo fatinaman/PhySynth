@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const read = (path) => readFile(path, "utf8");
+
+test("BrowserWindow enables the required Electron isolation controls", async () => {
+  const source = await read("apps/desktop/src/main/window-options.ts");
+  assert.match(source, /contextIsolation:\s*true/);
+  assert.match(source, /nodeIntegration:\s*false/);
+  assert.match(source, /sandbox:\s*true/);
+  assert.match(source, /webSecurity:\s*true/);
+});
+
+test("preload exposes a narrow named API without raw Node primitives", async () => {
+  const source = await read("apps/desktop/src/preload/index.ts");
+  assert.match(source, /exposeInMainWorld\("physynth", api\)/);
+  assert.match(source, /getAppInfo/);
+  assert.doesNotMatch(source, /child_process|readFile|writeFile|exec\(|spawn\(/);
+});
+
+test("renderer has a restrictive content security policy", async () => {
+  const html = await read("apps/desktop/src/renderer/index.html");
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /default-src 'self'/);
+  assert.doesNotMatch(html, /https:\/\/fonts\./);
+});
+
+test("desktop build keeps main, preload, and renderer outputs separate", async () => {
+  const config = await read("electron.vite.config.ts");
+  assert.match(config, /dist\/main/);
+  assert.match(config, /dist\/preload/);
+  assert.match(config, /dist\/renderer/);
+});

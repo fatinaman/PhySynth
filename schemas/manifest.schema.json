@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physynth.org/schemas/manifest-record/1.0",
+  "title": "PhySynth Manifest JSONL Record",
+  "type": "object",
+  "required": ["sample_id", "pair_id", "variant", "video", "annotation", "split"],
+  "properties": {
+    "sample_id": { "type": "string", "minLength": 1 },
+    "pair_id": { "type": "string", "pattern": "^pair_[0-9]{6}$" },
+    "variant": { "enum": ["correct", "incorrect"] },
+    "video": { "type": "string", "pattern": "^(?![/\\\\]).+" },
+    "annotation": { "type": "string", "pattern": "^(?![/\\\\]).+" },
+    "split": { "enum": ["train", "validation", "test"] }
+  },
+  "additionalProperties": false
+}
