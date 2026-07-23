@@ -3,11 +3,11 @@
 PhySynth Studio is a planned open-source desktop application for producing paired,
 annotated synthetic physics-video datasets with a locally installed Blender.
 
-This repository contains **M0–M7**, including the M4 Monaco custom Blender
+This repository contains **M0–M10**, including the M4 Monaco custom Blender
 Python editor integrated with M5 experiment configuration. Researchers can
 validate trusted scripts in Blender, configure and persist experiments, run a
 controlled no-Blender dataset-contract worker, and inspect staged, validated,
-atomically published dummy pairs. Real physics rendering begins in M8.
+atomically published dummy or real Random Collision pairs.
 
 ## Requirements
 
@@ -42,6 +42,8 @@ If Blender is installed, run the optional real integration test:
 ```bash
 npm run test:blender
 npm run test:script-validation
+npm run test:real-collision
+npm run test:real-collision-failure
 ```
 
 Run the no-Blender dataset integrations:

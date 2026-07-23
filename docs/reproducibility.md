@@ -31,3 +31,8 @@ than forcing exact counts. This avoids input-order dependence.
 Each annotation records dataset seed, pair seed, Blender marker/version,
 generator version, script SHA-256, taxonomy version, and timestamp. M6/M7
 records explicitly state that artifacts are dummy contract fixtures.
+
+Real Random Collision samples also record application version, generator ID,
+complete scenario parameters, render parameters, violation parameters, and
+annotation schema version. All generator randomness originates from the pair
+seed through a fixed 32-bit deterministic generator.

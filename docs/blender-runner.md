@@ -65,3 +65,8 @@ This uses normal discovery and the production runner against Blender in
 background mode. It writes ignored artifacts beneath `temp/m3-integration/`.
 The M4 integration runs a valid `bpy` script, syntax and runtime failures, and a
 cancellable script against the locally discovered Blender.
+
+M8's `BlenderPairRunner` uses the same invocation contract with
+`GENERATE_PAIR`. Blender renders exact PNG frames and emits progress. The runner
+then uses application-bundled FFmpeg through `spawn` with `shell: false` to
+assemble broadly playable H.264/YUV420P MP4 files.

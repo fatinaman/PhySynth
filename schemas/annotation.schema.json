@@ -51,12 +51,22 @@
         "required": ["object_id", "object_class"],
         "properties": {
           "object_id": { "type": "string", "pattern": "^object_[0-9]{3,}$" },
-          "object_class": { "type": "string", "minLength": 1 }
+          "object_class": { "enum": ["cube", "sphere", "cylinder"] },
+          "dimensions": {
+            "type": "array", "minItems": 3, "maxItems": 3,
+            "items": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "mass": { "type": "number", "exclusiveMinimum": 0 },
+          "friction": { "type": "number", "minimum": 0 },
+          "restitution": { "type": "number", "minimum": 0, "maximum": 1 }
         },
         "additionalProperties": true
       }
     },
-    "frames": { "type": "array", "items": { "type": "object" } },
+    "frames": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/frame" }
+    },
     "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
     "relationships": {
       "type": "array",
@@ -90,7 +100,7 @@
       "type": "object",
       "required": ["event_id", "type", "frame", "participants", "metadata"],
       "properties": {
-        "event_id": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
+        "event_id": { "type": "string", "pattern": "^event_[a-z0-9_]+$" },
         "type": { "type": "string", "minLength": 1 },
         "frame": { "type": "integer", "minimum": 1 },
         "participants": { "type": "array", "items": { "type": "string" } },
@@ -106,13 +116,58 @@
       ],
       "properties": {
         "relationship_id": { "type": "string", "pattern": "^relation_[0-9]{3,}$" },
-        "cause_event": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
-        "effect_event": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
+        "cause_event": { "type": "string", "pattern": "^event_[a-z0-9_]+$" },
+        "effect_event": { "type": "string", "pattern": "^event_[a-z0-9_]+$" },
         "expected_order": { "const": "CAUSE_BEFORE_EFFECT" },
         "observed_order": {
           "enum": ["CAUSE_BEFORE_EFFECT", "EFFECT_BEFORE_CAUSE"]
         },
         "violated": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "required": ["frame", "objects"],
+      "properties": {
+        "frame": { "type": "integer", "minimum": 1 },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["object_id"],
+            "properties": {
+              "object_id": { "type": "string", "pattern": "^object_[0-9]{3,}$" },
+              "transform": { "type": "object" },
+              "linear_velocity": {
+                "type": "array", "minItems": 3, "maxItems": 3,
+                "items": { "type": "number" }
+              },
+              "angular_velocity": {
+                "type": "array", "minItems": 3, "maxItems": 3,
+                "items": { "type": "number" }
+              },
+              "visible": { "type": "boolean" },
+              "bbox_2d": {
+                "oneOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "required": ["x_min", "y_min", "x_max", "y_max"],
+                    "properties": {
+                      "x_min": { "type": "integer", "minimum": 0 },
+                      "y_min": { "type": "integer", "minimum": 0 },
+                      "x_max": { "type": "integer", "minimum": 0 },
+                      "y_max": { "type": "integer", "minimum": 0 }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
       },
       "additionalProperties": false
     }

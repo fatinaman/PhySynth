@@ -26,3 +26,10 @@ train/validation/test splits must each sum to 100.
 
 Save writes a sibling `.tmp` file and renames it. The renderer receives only
 validated configurations and has no generic filesystem API.
+
+Real generation currently accepts only `BUILT_IN_TEMPLATE` with template ID
+`RANDOM_COLLISION`, version `1.0.0`, and
+`TEMPORAL_CAUSAL / EFFECT_BEFORE_CAUSE`. The Experiment page provides a
+one-click source configuration. `CUSTOM_SCRIPT` remains fully supported for M4
+editing, validation, persistence, and future configuration, but is rejected by
+the real annotation-aware worker with a clear error.

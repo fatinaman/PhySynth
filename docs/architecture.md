@@ -1,11 +1,12 @@
 # PhySynth Architecture
 
-## Current scope: M4 integrated with M5–M7
+## Current scope: M0–M10
 
 M0–M3 established contracts, Electron, Blender discovery, and a process runner.
 M4 adds the custom Blender Python workflow. M5–M7 add versioned experiment
-configuration, canonical dummy dataset publication, reusable validation, and a
-sequential dataset job queue. M4 does not implement dataset rendering.
+configuration, canonical publication, reusable validation, and a sequential
+queue. M8–M10 add Random Collision, Effect Before Collision, and privileged CV
+ground truth.
 
 ## System context
 
@@ -53,7 +54,9 @@ process APIs.
 - `DatasetRunManager`: owns legal run/pair transitions, sequential execution,
   boundary cancellation, failure continuation, progress, and persisted status.
 - `DatasetManager`: creates dataset roots, stages dummy pairs, validates them,
-  and atomically publishes pairs and portable indexes.
+  and atomically publishes dummy or real pairs and portable indexes.
+- `BlenderPairRunner`: invokes Blender with scenario JSON and assembles rendered
+  PNGs into H.264 using an application-bundled static FFmpeg binary.
 - `AnnotationExporter`: derives formats from canonical JSON; canonical output is
   mandatory and remains the source of truth.
 - `SettingsRepository`: persists application settings outside datasets.
@@ -147,9 +150,20 @@ Dataset publication is pair-granular. Failed pairs remain staged, never enter
 the manifest or split indexes, and successful published pairs are not modified
 during the run. Whole-dataset validation runs before a terminal success status.
 
+## M8–M10 decision
+
+`PairScenarioConfig` is derived once from the deterministic pair seed and shared
+by both variants. The real worker is selectable and does not replace the M7
+contract-test worker. Because some supported Blender builds omit FFmpeg, the
+main process invokes an application-bundled static FFmpeg binary with
+`shell: false`; no media tool is exposed to the renderer.
+
+Pair consistency and temporal evidence validate before M6 atomic publication.
+Custom scripts remain validation/configuration sources but are rejected as real
+annotation-aware generators until a formal generator contract exists.
+
 ## Decisions deferred
 
 - Full interrupted-run recovery and cleanup policy: future milestone.
 - JSON Schema validator selection: M5/M6.
-- Video codec and Blender render engines: M8.
 - Public open-source license: before public release.

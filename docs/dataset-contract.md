@@ -61,8 +61,9 @@ Only validated pairs may appear under `samples/` or in `manifest.jsonl`.
 Incomplete work stays in `.staging/<run-id>/`. Canonical annotation JSON is
 always generated even when additional exporters are selected.
 
-M6/M7 use explicitly marked non-playable dummy artifacts to verify this
-contract. A pair is renamed from staging to `samples/` only after pair, sample,
+Contract-test mode uses explicitly marked non-playable dummy artifacts. Real
+mode writes PNG frames and playable H.264 MP4. A pair is renamed from staging
+to `samples/` only after pair, sample,
 annotation, taxonomy, frame, identity, and reproducibility validation succeeds.
 The manifest and split index are rewritten through sibling temporary files.
 Index failure triggers a best-effort rollback of both indexes and the pair move.

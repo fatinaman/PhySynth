@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physynth.org/schemas/collision-scenario/1.0",
+  "title": "PhySynth Random Collision Pair Scenario",
+  "type": "object",
+  "required": [
+    "schema_version", "generator_id", "generator_version", "pair_id",
+    "pair_seed", "frame_count", "fps", "resolution", "objects", "gravity",
+    "camera", "light", "world", "render", "expected_collision_frame",
+    "violation", "selected_annotations"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "generator_id": { "const": "RANDOM_COLLISION" },
+    "generator_version": { "const": "1.0.0" },
+    "pair_id": { "type": "string", "pattern": "^pair_[0-9]{6}$" },
+    "pair_seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "frame_count": { "type": "integer", "minimum": 16 },
+    "fps": { "type": "number", "exclusiveMinimum": 0 },
+    "resolution": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 64 },
+        "height": { "type": "integer", "minimum": 64 }
+      },
+      "additionalProperties": false
+    },
+    "objects": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "object_id", "object_class", "dimensions", "initial_location",
+          "initial_rotation", "initial_velocity", "mass", "friction",
+          "restitution", "color"
+        ]
+      }
+    },
+    "gravity": { "type": "array", "minItems": 3, "maxItems": 3 },
+    "camera": { "type": "object" },
+    "light": { "type": "object" },
+    "world": { "type": "object" },
+    "render": { "type": "object" },
+    "expected_collision_frame": { "type": "integer", "minimum": 1 },
+    "violation": {
+      "type": "object",
+      "required": [
+        "type", "taxonomy_subtype", "start_frame", "end_frame",
+        "observed_effect_frame"
+      ],
+      "properties": {
+        "type": { "const": "EFFECT_BEFORE_COLLISION" },
+        "taxonomy_subtype": { "const": "EFFECT_BEFORE_CAUSE" },
+        "start_frame": { "type": "integer", "minimum": 1 },
+        "end_frame": { "type": "integer", "minimum": 1 },
+        "observed_effect_frame": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "selected_annotations": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

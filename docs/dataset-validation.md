@@ -11,7 +11,8 @@ Validation is layered:
   targets, two variants per pair, unique sample IDs, split membership, pair
   directories, and published count.
 
-Media validation in M6/M7 is metadata and filesystem validation only. Dummy
+Real media validation verifies nontrivial MP4 size, exact PNG count/names, and
+matching generated metadata. It does not yet decode/probe the MP4 stream. Dummy
 `video.mp4` and PNG files are intentionally not decoded because they are
 contract fixtures, not media.
 
@@ -30,3 +31,7 @@ Pair publication lifecycle:
 ```
 
 Validation failure prevents rename and index mutation.
+
+Real pairs additionally validate scenario/seed/render invariants, initial state
+equality, stable IDs, event references, temporal ordering, selected
+annotations, per-frame count, and in-bounds projected boxes.

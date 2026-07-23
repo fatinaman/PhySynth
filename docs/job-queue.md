@@ -34,3 +34,7 @@ starts without restoring the old run.
 
 Configured concurrency is stored for future work; actual M7 concurrency is one.
 The renderer displays at most 500 job rows while full state remains persisted.
+
+M8 adds `DATASET_CONTRACT_TEST` and `BLENDER_COLLISION` worker modes. Real
+cancellation terminates the active Blender or bundled-FFmpeg child, blocks
+publication, retains staging logs, and preserves earlier published pairs.

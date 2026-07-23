@@ -1,8 +1,8 @@
 # PhySynth Project Status
 
-**Version:** 0.7.1  
-**Completed:** M0–M7  
-**Next:** M8 + M9 + M10
+**Version:** 0.10.0  
+**Completed:** M0–M10  
+**Next:** M11 planning
 
 ## Current capabilities
 
@@ -23,7 +23,10 @@
   split files, frames, staging, validation, and atomic pair publication.
 - Sequential dataset run and pair queue with progress, cancellation, logging,
   and injected-failure testing.
-- Clear dummy-artifact labeling; no Blender dataset rendering.
+- Selectable dummy contract worker and real Random Collision Blender worker.
+- Deterministic paired collision scenes, real PNG/H.264 media,
+  effect-before-collision labels, stable IDs, transforms, velocities, boxes,
+  and tracks.
 
 ## Security boundary
 
@@ -45,19 +48,18 @@ npm.cmd run test:blender
 npm.cmd run test:script-validation
 npm.cmd run test:dataset
 npm.cmd run test:dataset-failure
+npm.cmd run test:real-collision
+npm.cmd run test:real-collision-failure
 ```
 
 ## Important limitations
 
-- MP4/PNG artifacts from M6/M7 are non-playable dummy fixtures.
 - Actual worker concurrency remains one.
 - Automatic crash recovery is not implemented; run metadata is diagnostic.
-- Media decoding/validation begins with real generation.
+- MP4 validation does not yet decode/probe stream metadata.
 - A public license is not selected.
 
 ## Next architectural batch
 
-M8 should replace the dummy pair worker with deterministic randomized collision
-rendering while keeping the M6 publication boundary. M9 adds causal events and
-effect-before-collision. M10 adds annotation selection enforcement and initial
-privileged-state CV truth.
+Add dataset browsing and research review tooling before expanding the physics
+generator catalog.
