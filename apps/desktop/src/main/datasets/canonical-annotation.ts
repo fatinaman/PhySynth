@@ -38,7 +38,7 @@ export interface PersistedCanonicalAnnotation {
     readonly samples: number;
   };
   readonly simulation: {
-    readonly dummy_artifact: true;
+    readonly dummy_artifact: boolean;
     readonly split: DatasetSplit;
   };
   readonly reproducibility: {

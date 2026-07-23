@@ -16,6 +16,10 @@ import type {
   PublishedPair,
 } from "../../../../../packages/contracts/src/dataset.js";
 import type { ExperimentConfig } from "../../../../../packages/contracts/src/experiment.js";
+import type {
+  DatasetWorkerType,
+  PairScenarioConfig,
+} from "../../../../../packages/contracts/src/generator.js";
 import type { ManifestRecord, Variant } from "../../../../../packages/contracts/src/domain.js";
 import { atomicWriteFile, atomicWriteJson } from "./atomic-files.js";
 import { buildCanonicalAnnotation } from "./canonical-annotation.js";
@@ -63,6 +67,7 @@ export class DatasetManager {
   public async initialize(
     experiment: ExperimentConfig,
     runId = `run_${randomUUID()}`,
+    workerType: DatasetWorkerType = "DATASET_CONTRACT_TEST",
   ): Promise<DatasetContext> {
     const rootDirectory = join(
       experiment.output.rootDirectory,
@@ -89,7 +94,7 @@ export class DatasetManager {
       published_pair_count: 0,
       frame_convention: "ONE_BASED_INCLUSIVE",
       annotation_schema_version: "1.0",
-      dummy_artifacts: true,
+      dummy_artifacts: workerType === "DATASET_CONTRACT_TEST",
     };
 
     await mkdir(rootDirectory, { recursive: false });
@@ -201,6 +206,46 @@ export class DatasetManager {
         );
       }
     }
+    return { stagingDirectory, pair };
+  }
+
+  public async prepareRealPair(options: {
+    readonly context: DatasetContext;
+    readonly runId: string;
+    readonly pairIndex: number;
+    readonly scenario: PairScenarioConfig;
+  }): Promise<{ readonly stagingDirectory: string; readonly pair: PairMetadata }> {
+    const { context, pairIndex, scenario } = options;
+    const id = pairId(pairIndex);
+    if (scenario.pair_id !== id) {
+      throw new Error("Scenario pair identity does not match the queue job.");
+    }
+    const split = splitForPair(
+      id,
+      context.experiment.dataset.seed,
+      context.experiment.splits,
+    );
+    const pair: PairMetadata = {
+      schema_version: "1.0",
+      pair_id: id,
+      correct_sample_id: sampleId(id, "correct"),
+      incorrect_sample_id: sampleId(id, "incorrect"),
+      base_seed: scenario.pair_seed,
+      split,
+      expected_media: {
+        total_frames: scenario.frame_count,
+        fps: scenario.fps,
+        width: scenario.resolution.width,
+        height: scenario.resolution.height,
+      },
+      dummy_artifacts: false,
+    };
+    const stagingDirectory = join(
+      this.stagingRunDirectory(context, options.runId),
+      id,
+    );
+    await mkdir(stagingDirectory, { recursive: true });
+    await atomicWriteJson(join(stagingDirectory, "pair.json"), pair);
     return { stagingDirectory, pair };
   }
 

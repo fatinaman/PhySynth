@@ -1,4 +1,5 @@
 import type { ExperimentConfig } from "./experiment.js";
+import type { DatasetWorkerType } from "./generator.js";
 
 export const PAIR_JOB_STATES = [
   "QUEUED",
@@ -43,6 +44,7 @@ export interface DatasetRun {
   readonly runId: string;
   readonly state: DatasetRunState;
   readonly experiment: ExperimentConfig;
+  readonly workerType: DatasetWorkerType;
   readonly datasetDirectory: string | null;
   readonly jobs: readonly PairGenerationJob[];
   readonly currentPairId: string | null;
@@ -57,5 +59,6 @@ export interface DatasetRun {
 
 export interface DatasetTestRunRequest {
   readonly experiment: ExperimentConfig;
+  readonly workerType?: DatasetWorkerType;
   readonly failPairIndex: number | null;
 }

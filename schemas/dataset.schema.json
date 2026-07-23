@@ -21,7 +21,7 @@
     "published_pair_count": { "type": "integer", "minimum": 0 },
     "frame_convention": { "const": "ONE_BASED_INCLUSIVE" },
     "annotation_schema_version": { "const": "1.0" },
-    "dummy_artifacts": { "const": true }
+    "dummy_artifacts": { "type": "boolean" }
   },
   "additionalProperties": false
 }

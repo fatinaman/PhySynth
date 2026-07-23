@@ -25,7 +25,7 @@
       },
       "additionalProperties": false
     },
-    "dummy_artifacts": { "const": true }
+    "dummy_artifacts": { "type": "boolean" }
   },
   "additionalProperties": false
 }

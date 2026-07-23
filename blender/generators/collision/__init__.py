@@ -1,0 +1,1 @@
+"""Deterministic randomized collision generator."""

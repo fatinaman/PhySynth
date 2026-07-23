@@ -12,7 +12,9 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from events import emit
+from generators.collision.generator import generate_pair
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -40,8 +42,12 @@ def main() -> None:
         blender_version=".".join(str(part) for part in bpy.app.version),
     )
     operation = job.get("operation")
-    if operation not in {"VERIFY_RUNTIME", "VALIDATE_SCRIPT"}:
+    if operation not in {"VERIFY_RUNTIME", "VALIDATE_SCRIPT", "GENERATE_PAIR"}:
         raise ValueError(f"Unsupported PhySynth operation: {operation}")
+    if operation == "GENERATE_PAIR":
+        generate_pair(job, emit)
+        emit(job_id, "VALIDATION_COMPLETE")
+        return
     run_name = (
         "__physynth_runtime_test__"
         if operation == "VERIFY_RUNTIME"

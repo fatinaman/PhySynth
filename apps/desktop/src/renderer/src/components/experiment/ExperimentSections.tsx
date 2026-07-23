@@ -42,6 +42,33 @@ export function ExperimentIdentitySection({
       <div className="source-summary">
         <strong>{config.source.type === "CUSTOM_SCRIPT" ? "Custom script" : "Built-in template"}</strong>
         <span>{config.source.type === "CUSTOM_SCRIPT" ? config.source.scriptName : `${config.source.templateId} · ${config.source.templateVersion}`}</span>
+        <button
+          className="secondary-button"
+          type="button"
+          onClick={() =>
+            update({
+              ...config,
+              source: {
+                type: "BUILT_IN_TEMPLATE",
+                templateId: "RANDOM_COLLISION",
+                templateVersion: "1.0.0",
+                parameters: {},
+              },
+              violation: {
+                ...config.violation,
+                majorCategory: "TEMPORAL_CAUSAL",
+                subtype: "EFFECT_BEFORE_CAUSE",
+                timing: {
+                  mode: "TEMPORAL_RATIO",
+                  minPercent: 10,
+                  maxPercent: 15,
+                },
+              },
+            })
+          }
+        >
+          Use Random Collision
+        </button>
       </div>
     </section>
   );

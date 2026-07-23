@@ -8,6 +8,7 @@ import type {
 import type { ManifestRecord, Variant } from "../../../../../packages/contracts/src/domain.js";
 import type { PersistedCanonicalAnnotation } from "./canonical-annotation.js";
 import { frameFileName, sampleId } from "./identifiers.js";
+import { RealPairValidator } from "./real-pair-validation.js";
 
 interface Taxonomy {
   readonly categories: readonly {
@@ -229,6 +230,9 @@ export class PairValidator {
           taxonomy,
         )).issues,
       );
+    }
+    if (!pair.dummy_artifacts) {
+      issues.push(...(await new RealPairValidator().validate(directory, pair)).issues);
     }
     return { valid: issues.length === 0, issues };
   }

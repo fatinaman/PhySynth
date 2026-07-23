@@ -15,7 +15,7 @@ export interface DatasetMetadata {
   readonly published_pair_count: number;
   readonly frame_convention: "ONE_BASED_INCLUSIVE";
   readonly annotation_schema_version: "1.0";
-  readonly dummy_artifacts: true;
+  readonly dummy_artifacts: boolean;
 }
 
 export interface PairMetadata {
@@ -31,7 +31,7 @@ export interface PairMetadata {
     readonly width: number;
     readonly height: number;
   };
-  readonly dummy_artifacts: true;
+  readonly dummy_artifacts: boolean;
 }
 
 export interface DatasetContext {

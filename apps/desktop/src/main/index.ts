@@ -9,6 +9,7 @@ import { DatasetManager } from "./datasets/dataset-manager.js";
 import { DatasetRunManager } from "./jobs/dataset-run-manager.js";
 import { ScriptFileService } from "./scripts/script-file-service.js";
 import { ScriptValidationService } from "./scripts/script-validation-service.js";
+import { BlenderPairRunner } from "./generators/blender-pair-runner.js";
 import { createWindowOptions } from "./window-options.js";
 
 function isAllowedDevelopmentUrl(url: string): boolean {
@@ -70,6 +71,17 @@ app.whenReady().then(() => {
         ? "NOT_USED_M7_DUMMY"
         : `Blender ${version.major}.${version.minor}.${version.patch}`;
     },
+    blenderPairRunner: new BlenderPairRunner({
+      bootstrapPath: join(app.getAppPath(), "blender", "runtime", "bootstrap.py"),
+      generatorSourcePath: join(
+        app.getAppPath(),
+        "blender",
+        "generators",
+        "collision",
+        "generator.py",
+      ),
+      installation: () => blenderService.currentInstallation(),
+    }),
   });
   const scriptFileService = new ScriptFileService();
   const scriptValidationService = new ScriptValidationService({

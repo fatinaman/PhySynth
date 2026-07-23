@@ -14,6 +14,9 @@ export function JobQueuePage({
 }: JobQueuePageProps): React.JSX.Element {
   const [failPair, setFailPair] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [workerType, setWorkerType] = useState<
+    "DATASET_CONTRACT_TEST" | "BLENDER_COLLISION"
+  >("DATASET_CONTRACT_TEST");
   const active =
     run !== null &&
     ["PREPARING_DATASET", "RUNNING", "CANCELLING"].includes(run.state);
@@ -23,10 +26,13 @@ export function JobQueuePage({
     try {
       await window.physynth.createDatasetContractTestRun({
         experiment,
+        workerType,
         failPairIndex: failPair.trim() === "" ? null : Number(failPair),
       });
       setMessage(
-        "Dummy contract test started. No Blender rendering will occur.",
+        workerType === "BLENDER_COLLISION"
+          ? "Real Blender Random Collision generation started."
+          : "Dummy contract test started. No Blender rendering will occur.",
       );
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not start run.");
@@ -37,11 +43,11 @@ export function JobQueuePage({
     <div className="queue-page">
       <div className="page-toolbar">
         <div>
-          <span className="section-kicker">M7 · controlled dummy worker</span>
+          <span className="section-kicker">M8–M10 · selectable worker</span>
           <h2>Dataset Job Queue</h2>
           <p>
-            Proves staging, validation and publication. It does not render
-            physics or playable video.
+            Choose the fast contract fixture or real Blender Random Collision
+            generation.
           </p>
         </div>
         <div className="toolbar-actions">
@@ -56,13 +62,29 @@ export function JobQueuePage({
             </button>
           ) : (
             <button className="primary-button" disabled={experiment === null} onClick={() => void start()} type="button">
-              <Icon name="flask" size={16} />Run Dataset Contract Test
+              <Icon name="flask" size={16} />{workerType === "BLENDER_COLLISION" ? "Run Real Blender Dataset" : "Run Dataset Contract Test"}
             </button>
           )}
         </div>
       </div>
 
       <section className="queue-controls">
+        <label>
+          Worker mode
+          <select
+            value={workerType}
+            onChange={(event) =>
+              setWorkerType(
+                event.target.value as
+                  | "DATASET_CONTRACT_TEST"
+                  | "BLENDER_COLLISION",
+              )
+            }
+          >
+            <option value="DATASET_CONTRACT_TEST">Contract Test (dummy)</option>
+            <option value="BLENDER_COLLISION">Real Blender — Random Collision</option>
+          </select>
+        </label>
         <label>
           Failure injection pair
           <input
@@ -75,7 +97,9 @@ export function JobQueuePage({
         </label>
         <div className="dummy-warning">
           <Icon name="alert" size={18} />
-          Placeholder MP4 and PNG files are contract fixtures, not media.
+          {workerType === "BLENDER_COLLISION"
+            ? "Real mode requires the RANDOM_COLLISION built-in source; custom scripts remain validation-only."
+            : "Placeholder MP4 and PNG files are contract fixtures, not media."}
         </div>
       </section>
       {message !== null && <div className="form-message">{message}</div>}

@@ -22,11 +22,14 @@ import { DatasetManager } from "../datasets/dataset-manager.js";
 import { pairId } from "../datasets/identifiers.js";
 import { DatasetValidator } from "../datasets/validators.js";
 import { assertPairTransition, assertRunTransition } from "./state-machine.js";
+import { BlenderPairRunner } from "../generators/blender-pair-runner.js";
+import { createPairScenario } from "../generators/collision-scenario.js";
 
 interface DatasetRunManagerOptions {
   readonly datasetManager: DatasetManager;
   readonly windows: () => readonly BrowserWindow[];
   readonly blenderVersion: () => string;
+  readonly blenderPairRunner?: BlenderPairRunner;
 }
 
 const pairProgress: Readonly<Record<PairJobState, number>> = {
@@ -104,6 +107,7 @@ export class DatasetRunManager {
       runId,
       state: "IDLE",
       experiment: request.experiment,
+      workerType: request.workerType ?? "DATASET_CONTRACT_TEST",
       datasetDirectory: null,
       jobs,
       currentPairId: null,
@@ -128,6 +132,7 @@ export class DatasetRunManager {
       return this.run;
     }
     this.cancellationRequested = true;
+    this.options.blenderPairRunner?.cancel();
     this.transitionRun("CANCELLING");
     this.run = {
       ...this.run,
@@ -153,6 +158,7 @@ export class DatasetRunManager {
       this.context = await this.options.datasetManager.initialize(
         request.experiment,
         this.run.runId,
+        request.workerType ?? "DATASET_CONTRACT_TEST",
       );
       this.run = {
         ...this.run,
@@ -215,25 +221,28 @@ export class DatasetRunManager {
     this.run = { ...this.run, currentPairId: this.run.jobs[index]?.pairId ?? null };
     this.transitionPair(index, "PREPARING");
     try {
-      const built = await this.options.datasetManager.buildDummyPair({
-        context: this.context,
-        runId: this.run.runId,
-        pairIndex: index + 1,
-        blenderVersion: this.options.blenderVersion(),
-        intentionallyInvalid,
-        cancelled: () => this.cancellationRequested,
-        onPhase: (phase) => {
-          const state: PairJobState =
-            phase === "CORRECT"
-              ? "GENERATING_CORRECT"
-              : phase === "INCORRECT"
-                ? "GENERATING_INCORRECT"
-                : phase === "FRAMES"
-                  ? "EXTRACTING_FRAMES"
-                  : "ANNOTATING";
-          this.transitionPair(index, state);
-        },
-      });
+      const built =
+        this.run.workerType === "BLENDER_COLLISION"
+          ? await this.buildRealPair(index)
+          : await this.options.datasetManager.buildDummyPair({
+              context: this.context,
+              runId: this.run.runId,
+              pairIndex: index + 1,
+              blenderVersion: this.options.blenderVersion(),
+              intentionallyInvalid,
+              cancelled: () => this.cancellationRequested,
+              onPhase: (phase) => {
+                const state: PairJobState =
+                  phase === "CORRECT"
+                    ? "GENERATING_CORRECT"
+                    : phase === "INCORRECT"
+                      ? "GENERATING_INCORRECT"
+                      : phase === "FRAMES"
+                        ? "EXTRACTING_FRAMES"
+                        : "ANNOTATING";
+                this.transitionPair(index, state);
+              },
+            });
       if (this.cancellationRequested) throw new Error("CANCELLED");
       this.transitionPair(index, "VALIDATING");
       const validation = await this.options.datasetManager.validateStagedPair(
@@ -283,6 +292,58 @@ export class DatasetRunManager {
       );
     }
     await this.persist();
+  }
+
+  private async buildRealPair(index: number): Promise<{
+    readonly stagingDirectory: string;
+    readonly pair: import("../../../../../packages/contracts/src/dataset.js").PairMetadata;
+  }> {
+    if (
+      this.run === null ||
+      this.context === null ||
+      this.options.blenderPairRunner === undefined
+    ) {
+      throw new Error("The Blender collision worker is not configured.");
+    }
+    const scenario = createPairScenario(this.run.experiment, index + 1);
+    const built = await this.options.datasetManager.prepareRealPair({
+      context: this.context,
+      runId: this.run.runId,
+      pairIndex: index + 1,
+      scenario,
+    });
+    await this.options.blenderPairRunner.run({
+      scenario,
+      stagingDirectory: built.stagingDirectory,
+      datasetId: this.context.datasetId,
+      datasetSeed: this.run.experiment.dataset.seed,
+      experimentId: this.run.experiment.experimentId,
+      applicationVersion: this.context.metadata.application_version,
+      split: built.pair.split,
+      generatedAt: this.context.metadata.created_at,
+      onProgress: ({ phase }) => {
+        const current = this.run?.jobs[index]?.state;
+        if (phase === "CORRECT" && current === "PREPARING") {
+          this.transitionPair(index, "GENERATING_CORRECT");
+        } else if (
+          phase === "INCORRECT" &&
+          current === "GENERATING_CORRECT"
+        ) {
+          this.transitionPair(index, "GENERATING_INCORRECT");
+        }
+      },
+    });
+    let state = this.run.jobs[index]?.state;
+    if (state === "PREPARING") {
+      this.transitionPair(index, "GENERATING_CORRECT");
+      state = "GENERATING_CORRECT";
+    }
+    if (state === "GENERATING_CORRECT") {
+      this.transitionPair(index, "GENERATING_INCORRECT");
+    }
+    this.transitionPair(index, "EXTRACTING_FRAMES");
+    this.transitionPair(index, "ANNOTATING");
+    return built;
   }
 
   private transitionPair(index: number, state: PairJobState, error: string | null = null): void {

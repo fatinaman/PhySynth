@@ -11,6 +11,10 @@ interface BaseEvent {
 export type BlenderEvent =
   | (BaseEvent & { readonly type: "RUNTIME_READY"; readonly blender_version: string })
   | (BaseEvent & { readonly type: "SIMULATION_STARTED" })
+  | (BaseEvent & {
+      readonly type: "SCENARIO_READY";
+      readonly collision_frame: number;
+    })
   | (BaseEvent & { readonly type: "VARIANT_STARTED"; readonly variant: Variant })
   | (BaseEvent & {
       readonly type: "FRAME_PROGRESS";
@@ -19,6 +23,7 @@ export type BlenderEvent =
     })
   | (BaseEvent & { readonly type: "VARIANT_COMPLETE"; readonly variant: Variant })
   | (BaseEvent & { readonly type: "ANNOTATION_COMPLETE"; readonly variant: Variant })
+  | (BaseEvent & { readonly type: "PAIR_VALIDATION_READY" })
   | (BaseEvent & { readonly type: "VALIDATION_COMPLETE" })
   | (BaseEvent & { readonly type: "WARNING"; readonly message: string })
   | (BaseEvent & {
