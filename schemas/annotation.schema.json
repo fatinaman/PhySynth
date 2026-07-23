@@ -58,7 +58,10 @@
     },
     "frames": { "type": "array", "items": { "type": "object" } },
     "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
-    "relationships": { "type": "array", "items": { "type": "object" } },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    },
     "render": { "type": "object" },
     "simulation": { "type": "object" },
     "reproducibility": {
@@ -85,12 +88,31 @@
     },
     "event": {
       "type": "object",
-      "required": ["event_id", "type", "frame", "participants"],
+      "required": ["event_id", "type", "frame", "participants", "metadata"],
       "properties": {
         "event_id": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
         "type": { "type": "string", "minLength": 1 },
         "frame": { "type": "integer", "minimum": 1 },
-        "participants": { "type": "array", "items": { "type": "string" } }
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "metadata": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "required": [
+        "relationship_id", "cause_event", "effect_event", "expected_order",
+        "observed_order", "violated"
+      ],
+      "properties": {
+        "relationship_id": { "type": "string", "pattern": "^relation_[0-9]{3,}$" },
+        "cause_event": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
+        "effect_event": { "type": "string", "pattern": "^event_[0-9]{3,}$" },
+        "expected_order": { "const": "CAUSE_BEFORE_EFFECT" },
+        "observed_order": {
+          "enum": ["CAUSE_BEFORE_EFFECT", "EFFECT_BEFORE_CAUSE"]
+        },
+        "violated": { "type": "boolean" }
       },
       "additionalProperties": false
     }

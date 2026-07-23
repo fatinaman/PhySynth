@@ -36,6 +36,10 @@ Defined initial event types are `RUNTIME_READY`, `SIMULATION_STARTED`,
 `VARIANT_STARTED`, `FRAME_PROGRESS`, `VARIANT_COMPLETE`,
 `ANNOTATION_COMPLETE`, `VALIDATION_COMPLETE`, `WARNING`, and `ERROR`.
 
+Real pair generation additionally uses `SCENARIO_READY` and
+`PAIR_VALIDATION_READY`. All events must match the expected protocol version
+and job ID before they can affect queue state.
+
 The bootstrap supports two controlled operations:
 
 - `VERIFY_RUNTIME` runs the fixed M3 smoke test.
