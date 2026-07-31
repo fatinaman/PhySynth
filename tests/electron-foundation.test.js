@@ -32,3 +32,12 @@ test("desktop build keeps main, preload, and renderer outputs separate", async (
   assert.match(config, /dist\/preload/);
   assert.match(config, /dist\/renderer/);
 });
+
+test("sandboxed preload is bundled as CommonJS for packaged Electron", async () => {
+  const config = await read("electron.vite.config.ts");
+  const main = await read("apps/desktop/src/main/index.ts");
+  assert.match(config, /format:\s*"cjs"/);
+  assert.match(config, /entryFileNames:\s*"\[name\]\.cjs"/);
+  assert.match(main, /\.\.\/preload\/index\.cjs/);
+  assert.doesNotMatch(main, /\.\.\/preload\/index\.mjs/);
+});

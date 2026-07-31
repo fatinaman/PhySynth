@@ -23,6 +23,10 @@ export default defineConfig({
       outDir: fromRoot("dist/preload"),
       rollupOptions: {
         input: fromRoot("apps/desktop/src/preload/index.ts"),
+        output: {
+          format: "cjs",
+          entryFileNames: "[name].cjs",
+        },
       },
     },
   },

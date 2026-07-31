@@ -32,7 +32,7 @@ function isAllowedDevelopmentUrl(url: string): boolean {
 }
 
 function createMainWindow(): BrowserWindow {
-  const preloadPath = join(__dirname, "../preload/index.mjs");
+  const preloadPath = join(__dirname, "../preload/index.cjs");
   const window = new BrowserWindow(createWindowOptions(preloadPath));
 
   window.once("ready-to-show", () => window.show());
