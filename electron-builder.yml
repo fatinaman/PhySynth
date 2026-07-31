@@ -1,0 +1,45 @@
+﻿appId: io.physynth.studio
+productName: PhySynth
+copyright: Copyright © 2026 PhySynth Contributors
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - package.json
+
+extraResources:
+  - from: blender
+    to: blender
+    filter:
+      - "**/*"
+  - from: taxonomy
+    to: taxonomy
+    filter:
+      - "**/*"
+
+asar: true
+asarUnpack:
+  - node_modules/ffmpeg-static/**/*
+
+win:
+  executableName: PhySynth
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PhySynth
+  uninstallDisplayName: PhySynth
+  deleteAppDataOnUninstall: false
+

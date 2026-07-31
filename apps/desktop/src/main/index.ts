@@ -62,19 +62,22 @@ function createMainWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  const applicationResources = app.isPackaged
+    ? process.resourcesPath
+    : app.getAppPath();
   const settings = new SettingsRepository(
     join(app.getPath("userData"), "physynth-settings.json"),
   );
   const blenderService = new BlenderService(settings);
   const runtimeTestRunner = new RuntimeTestRunner({
     jobsRoot: join(app.getPath("userData"), "temp", "jobs"),
-    bootstrapPath: join(app.getAppPath(), "blender", "runtime", "bootstrap.py"),
+    bootstrapPath: join(applicationResources, "blender", "runtime", "bootstrap.py"),
     windows: () => BrowserWindow.getAllWindows(),
   });
   const experimentService = new ExperimentService();
   const datasetManager = new DatasetManager(
     app.getVersion(),
-    join(app.getAppPath(), "taxonomy", "physics_taxonomy.json"),
+    join(applicationResources, "taxonomy", "physics_taxonomy.json"),
   );
   const datasetRunManager = new DatasetRunManager({
     datasetManager,
@@ -86,9 +89,9 @@ app.whenReady().then(() => {
         : `Blender ${version.major}.${version.minor}.${version.patch}`;
     },
     blenderPairRunner: new BlenderPairRunner({
-      bootstrapPath: join(app.getAppPath(), "blender", "runtime", "bootstrap.py"),
+      bootstrapPath: join(applicationResources, "blender", "runtime", "bootstrap.py"),
       generatorSourcePath: join(
-        app.getAppPath(),
+        applicationResources,
         "blender",
         "generators",
         "collision",
@@ -100,7 +103,7 @@ app.whenReady().then(() => {
   const scriptFileService = new ScriptFileService();
   const scriptValidationService = new ScriptValidationService({
     jobsRoot: join(app.getPath("userData"), "temp", "jobs"),
-    bootstrapPath: join(app.getAppPath(), "blender", "runtime", "bootstrap.py"),
+    bootstrapPath: join(applicationResources, "blender", "runtime", "bootstrap.py"),
     windows: () => BrowserWindow.getAllWindows(),
     installation: () => blenderService.currentInstallation(),
   });
