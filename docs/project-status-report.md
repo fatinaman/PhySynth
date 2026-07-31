@@ -1,6 +1,6 @@
 # PhySynth Project Status
 
-**Version:** 0.15.0
+**Version:** 0.15.1
 **Completed:** M0-M15
 **Next:** broader generator catalog and export formats
 

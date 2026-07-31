@@ -16,9 +16,21 @@ import {
 } from "../blender/process-protocol.js";
 import { atomicWriteJson } from "../datasets/atomic-files.js";
 
-const ffmpegPath = createRequire(import.meta.url)("ffmpeg-static") as
+const ffmpegPackagePath = createRequire(import.meta.url)("ffmpeg-static") as
   | string
   | null;
+
+export function resolvePackagedExecutablePath(
+  candidate: string | null,
+): string | null {
+  if (candidate === null) return null;
+  return candidate.replace(
+    /([\\/])app\.asar([\\/])/,
+    "$1app.asar.unpacked$2",
+  );
+}
+
+const ffmpegPath = resolvePackagedExecutablePath(ffmpegPackagePath);
 
 export type VideoEncoder = "h264_nvenc" | "libx264";
 

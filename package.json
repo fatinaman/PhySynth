@@ -1,6 +1,6 @@
 {
   "name": "physynth-studio",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "private": true,
   "description": "Portable research tooling for paired synthetic physics video datasets",
   "type": "module",

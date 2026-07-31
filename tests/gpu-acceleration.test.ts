@@ -4,7 +4,10 @@ import test from "node:test";
 import { createDefaultExperiment, validateExperimentConfig } from "../packages/contracts/src/experiment-validation.ts";
 import { migrateExperimentConfig } from "../apps/desktop/src/main/experiments/experiment-storage.ts";
 import { createPairScenario } from "../apps/desktop/src/main/generators/collision-scenario.ts";
-import { preferredVideoEncoder } from "../apps/desktop/src/main/generators/blender-pair-runner.ts";
+import {
+  preferredVideoEncoder,
+  resolvePackagedExecutablePath,
+} from "../apps/desktop/src/main/generators/blender-pair-runner.ts";
 
 function collisionExperiment() {
   const base = createDefaultExperiment("C:\\datasets");
@@ -45,6 +48,22 @@ test("NVENC is preferred only when GPU use and encoder availability agree", () =
   assert.equal(preferredVideoEncoder(true, true), "h264_nvenc");
   assert.equal(preferredVideoEncoder(true, false), "libx264");
   assert.equal(preferredVideoEncoder(false, true), "libx264");
+});
+
+test("packaged FFmpeg resolves from the ASAR archive to its unpacked executable", () => {
+  assert.equal(
+    resolvePackagedExecutablePath(String.raw`C:\PhySynth\resources\app.asar\node_modules\ffmpeg-static\ffmpeg.exe`),
+    String.raw`C:\PhySynth\resources\app.asar.unpacked\node_modules\ffmpeg-static\ffmpeg.exe`,
+  );
+  assert.equal(
+    resolvePackagedExecutablePath("/opt/PhySynth/resources/app.asar/node_modules/ffmpeg-static/ffmpeg"),
+    "/opt/PhySynth/resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg",
+  );
+  assert.equal(
+    resolvePackagedExecutablePath(String.raw`C:\dev\node_modules\ffmpeg-static\ffmpeg.exe`),
+    String.raw`C:\dev\node_modules\ffmpeg-static\ffmpeg.exe`,
+  );
+  assert.equal(resolvePackagedExecutablePath(null), null);
 });
 
 test("Blender GPU setup prefers OptiX and safely falls back while spawn remains shell-free", async () => {
