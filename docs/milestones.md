@@ -1,23 +1,23 @@
 # Milestone Plan
 
-M0 through M10 are implemented.
+M0 through M13 are implemented.
 
-- **M0 Architecture (complete):** contracts, schemas, taxonomy, foundation.
-- **M1 Electron Foundation (complete):** Electron, React, TypeScript, Vite, secure preload,
-  basic navigation, and Dashboard shell.
-- **M2 Blender Discovery (complete):** discovery order, version policy, settings, UI.
-- **M3 Blender Runner (complete):** spawn, job directories, event parsing, logs, cancel.
-- **M4 Script Editor (complete):** Monaco, trusted-script warning, save/load/validate.
+- **M0 Architecture (complete):** contracts, schemas, taxonomy, and foundation.
+- **M1 Electron Foundation (complete):** secure Electron, React, TypeScript, Vite, and navigation.
+- **M2 Blender Discovery (complete):** ordered discovery, compatibility policy, native selection, and persistence.
+- **M3 Blender Runner (complete):** structured jobs, logs, progress, cancellation, and safe spawning.
+- **M4 Script Editor (complete):** Monaco, trusted-script warning, native load/save, hashing, and Blender validation.
 - **M5 Dataset Configuration (complete):** serializable experiment forms and validation.
-- **M6 Dataset Contract (complete):** staging, manifests, validators, atomic publication.
-- **M7 Job Queue (complete):** state machine, progress, cancellation, dummy worker UI.
-- **M8 First Generator (complete):** deterministic paired random collision output.
-- **M9 Temporal Violation (complete):** Effect Before Collision.
-- **M10 CV Ground Truth (complete):** selected privileged transforms,
-  velocities, projected boxes, visibility, and tracks.
-- **M9 Temporal Framework:** events, relationships, effect-before-collision.
-- **M10–M18:** configurable annotations, CV truth, exporters, shadow generator,
-  browser, timeline, splits, parallelism, and packaging.
+- **M6 Dataset Contract (complete):** staging, manifests, validators, and atomic publication.
+- **M7 Job Queue (complete):** state machine, progress, cancellation, and contract worker.
+- **M8 First Generator (complete):** deterministic paired Random Collision output.
+- **M9 Temporal Violation (complete):** Effect Before Collision events and causal relationships.
+- **M10 CV Ground Truth (complete):** transforms, velocities, projected boxes, visibility, and tracks.
+- **M11 Dataset Browser (complete):** dataset opening, summaries, filters, pair listing, and validation.
+- **M12 Pair and Frame Inspector (complete):** synchronized media, frame navigation, and overlays.
+- **M13 Temporal Review (complete):** timelines, event jumps, causal review, and object-state comparison.
 
-Each milestone must leave the application runnable, add proportional tests, and
-update documentation. A milestone does not silently pull in later functionality.
+Every visible workspace is functional in 0.14. Random Collision is the only real
+annotation-aware generator currently advertised. Future work may add generator
+contracts, export formats, concurrency, interrupted-run recovery, and signed
+distribution without weakening existing dataset or Electron security contracts.

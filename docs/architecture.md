@@ -1,6 +1,6 @@
 # PhySynth Architecture
 
-## Current scope: M0–M10
+## Current scope: M0-M13
 
 M0–M3 established contracts, Electron, Blender discovery, and a process runner.
 M4 adds the custom Blender Python workflow. M5–M7 add versioned experiment
@@ -167,3 +167,11 @@ annotation-aware generators until a formal generator contract exists.
 - Full interrupted-run recovery and cleanup policy: future milestone.
 - JSON Schema validator selection: M5/M6.
 - Public open-source license: before public release.
+
+## M11-M13 decision
+
+Dataset browsing is read-only and resolves media through a tokenized custom
+protocol rather than renderer filesystem access. Pair and frame inspection use
+canonical annotations as their source of truth. The functional Generator,
+Templates, Annotations, and Settings workspaces compose existing typed services;
+they do not add generic IPC, filesystem, shell, or process access.

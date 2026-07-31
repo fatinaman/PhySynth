@@ -1,3 +1,4 @@
+import type { DatasetRun } from "../../../../../../packages/contracts/src/jobs.js";
 import { Icon } from "../components/Icon.js";
 import type {
   BlenderStatus,
@@ -6,6 +7,7 @@ import type {
 
 interface DashboardProps {
   readonly blenderStatus: BlenderStatus;
+  readonly datasetRun: DatasetRun | null;
   readonly onBlenderStatusChange: (status: BlenderStatus) => void;
   readonly runtimeTestStatus: RuntimeTestStatus;
   readonly onNavigate: (page: "generator" | "settings" | "browser") => void;
@@ -13,6 +15,7 @@ interface DashboardProps {
 
 export function Dashboard({
   blenderStatus,
+  datasetRun,
   onBlenderStatusChange,
   onNavigate,
   runtimeTestStatus,
@@ -44,6 +47,10 @@ export function Dashboard({
   const locate = async (): Promise<void> => {
     onBlenderStatusChange(await window.physynth.locateBlender());
   };
+  const datasetActive =
+    datasetRun !== null &&
+    ["PREPARING_DATASET", "RUNNING", "CANCELLING"].includes(datasetRun.state);
+  const outputName = datasetRun?.datasetDirectory?.split(/[\\/]/).at(-1) ?? "Not selected";
   const runtimeRunning =
     runtimeTestStatus.state === "PREPARING" ||
     runtimeTestStatus.state === "RUNNING";
@@ -127,23 +134,23 @@ export function Dashboard({
 
         <article className="metric-card">
           <div className="card-icon"><Icon name="queue" /></div>
-          <span className="card-label">Active jobs</span>
-          <strong className="metric">0</strong>
-          <small>Queue starts in M7</small>
+          <span className="card-label">Active runs</span>
+          <strong className="metric">{datasetActive ? 1 : 0}</strong>
+          <small>{datasetRun?.currentPairId ?? datasetRun?.state.replaceAll("_", " ") ?? "Queue idle"}</small>
         </article>
 
         <article className="metric-card">
           <div className="card-icon"><Icon name="check" /></div>
-          <span className="card-label">Completed</span>
-          <strong className="metric">0</strong>
-          <small>No datasets generated yet</small>
+          <span className="card-label">Completed pairs</span>
+          <strong className="metric">{datasetRun?.completedCount ?? 0}</strong>
+          <small>{datasetRun === null ? "No run started" : `${datasetRun.overallProgress}% overall`}</small>
         </article>
 
         <article className="metric-card">
           <div className="card-icon"><Icon name="clock" /></div>
           <span className="card-label">Last output</span>
-          <strong className="metric small">Not selected</strong>
-          <small>Configured in a later milestone</small>
+          <strong className="metric small" title={datasetRun?.datasetDirectory ?? ""}>{outputName}</strong>
+          <small>{datasetRun?.finishedAt === null || datasetRun?.finishedAt === undefined ? "No completed run" : new Date(datasetRun.finishedAt).toLocaleString()}</small>
         </article>
       </section>
 

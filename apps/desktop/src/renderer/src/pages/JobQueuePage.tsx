@@ -4,11 +4,13 @@ import type { DatasetRun } from "../../../../../../packages/contracts/src/jobs.j
 import { Icon } from "../components/Icon.js";
 
 interface JobQueuePageProps {
+  readonly blenderAvailable: boolean;
   readonly experiment: ExperimentConfig | null;
   readonly run: DatasetRun | null;
 }
 
 export function JobQueuePage({
+  blenderAvailable,
   experiment,
   run,
 }: JobQueuePageProps): React.JSX.Element {
@@ -16,10 +18,17 @@ export function JobQueuePage({
   const [message, setMessage] = useState<string | null>(null);
   const [workerType, setWorkerType] = useState<
     "DATASET_CONTRACT_TEST" | "BLENDER_COLLISION"
-  >("DATASET_CONTRACT_TEST");
+  >("BLENDER_COLLISION");
   const active =
     run !== null &&
     ["PREPARING_DATASET", "RUNNING", "CANCELLING"].includes(run.state);
+  const randomCollision =
+    experiment?.source.type === "BUILT_IN_TEMPLATE" &&
+    experiment.source.templateId === "RANDOM_COLLISION";
+  const canStart =
+    experiment !== null &&
+    !active &&
+    (workerType === "DATASET_CONTRACT_TEST" || (blenderAvailable && randomCollision));
 
   const start = async (): Promise<void> => {
     if (experiment === null) return;
@@ -61,7 +70,7 @@ export function JobQueuePage({
               Cancel run
             </button>
           ) : (
-            <button className="primary-button" disabled={experiment === null} onClick={() => void start()} type="button">
+            <button className="primary-button" disabled={!canStart} onClick={() => void start()} type="button">
               <Icon name="flask" size={16} />{workerType === "BLENDER_COLLISION" ? "Run Real Blender Dataset" : "Run Dataset Contract Test"}
             </button>
           )}
@@ -81,8 +90,8 @@ export function JobQueuePage({
               )
             }
           >
-            <option value="DATASET_CONTRACT_TEST">Contract Test (dummy)</option>
             <option value="BLENDER_COLLISION">Real Blender — Random Collision</option>
+            <option value="DATASET_CONTRACT_TEST">Contract Test (dummy)</option>
           </select>
         </label>
         <label>
@@ -98,7 +107,11 @@ export function JobQueuePage({
         <div className="dummy-warning">
           <Icon name="alert" size={18} />
           {workerType === "BLENDER_COLLISION"
-            ? "Real mode requires the RANDOM_COLLISION built-in source; custom scripts remain validation-only."
+            ? !blenderAvailable
+              ? "Blender is unavailable. Detect or locate it in Settings."
+              : !randomCollision
+                ? "Real mode requires the Random Collision template; custom scripts remain validation-only."
+                : "Real mode publishes playable paired media only after validation succeeds."
             : "Placeholder MP4 and PNG files are contract fixtures, not media."}
         </div>
       </section>

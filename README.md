@@ -1,17 +1,17 @@
 # PhySynth
 
-PhySynth Studio is a planned open-source desktop application for producing paired,
+PhySynth Studio is an open-source desktop application for producing paired,
 annotated synthetic physics-video datasets with a locally installed Blender.
 
-This repository contains **M0–M10**, including the M4 Monaco custom Blender
-Python editor integrated with M5 experiment configuration. Researchers can
-validate trusted scripts in Blender, configure and persist experiments, run a
-controlled no-Blender dataset-contract worker, and inspect staged, validated,
-atomically published dummy or real Random Collision pairs.
+This repository contains **M0–M13**: secure Blender discovery and execution,
+the Monaco custom-script workflow, experiment configuration, deterministic real
+Random Collision generation, canonical publication, and synchronized dataset,
+frame, annotation, and temporal inspection. Every visible workspace is connected
+to a supported capability; unsupported physics generators are not advertised.
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22.12 or newer
 - npm 10 or newer
 - Blender 4.5 LTS or newer (required for runtime/script validation)
 
@@ -59,7 +59,7 @@ its MP4 and PNG files are non-playable contract fixtures.
 Custom Blender scripts execute native Python with the current user's
 permissions and are not sandboxed. Only validate scripts you trust.
 
-See [docs/architecture.md](docs/architecture.md) and
+See [docs/application-guide.md](docs/application-guide.md), [docs/architecture.md](docs/architecture.md), and
 [docs/custom-script-editor.md](docs/custom-script-editor.md) for the current
 design.
 

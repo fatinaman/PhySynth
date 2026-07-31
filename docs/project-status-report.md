@@ -1,8 +1,8 @@
 # PhySynth Project Status
 
-**Version:** 0.10.0  
-**Completed:** M0–M10  
-**Next:** M11 planning
+**Version:** 0.14.0
+**Completed:** M0-M13
+**Next:** broader generator catalog and export formats
 
 ## Current capabilities
 
@@ -28,6 +28,10 @@
   effect-before-collision labels, stable IDs, transforms, velocities, boxes,
   and tracks.
 
+- Read-only dataset browsing, synchronized pair/frame inspection, temporal review,
+  canonical annotation inspection, filtering, and validation.
+- Every visible workspace is functional: Generator, Templates, Annotations, and
+  Settings compose the existing secure services without exposing generic APIs.
 ## Security boundary
 
 Electron retains `contextIsolation: true`, `nodeIntegration: false`,
@@ -61,5 +65,5 @@ npm.cmd run test:real-collision-failure
 
 ## Next architectural batch
 
-Add dataset browsing and research review tooling before expanding the physics
-generator catalog.
+Expand the formally contracted physics generator catalog and export formats; add
+interrupted-run recovery, tested parallelism, and trusted code signing.
