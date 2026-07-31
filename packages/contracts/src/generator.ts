@@ -36,7 +36,7 @@ export interface ViolationScenario {
 export interface PairScenarioConfig {
   readonly schema_version: "1.0";
   readonly generator_id: "RANDOM_COLLISION";
-  readonly generator_version: "1.0.0";
+  readonly generator_version: "1.1.0";
   readonly pair_id: string;
   readonly pair_seed: number;
   readonly frame_count: number;
@@ -56,9 +56,10 @@ export interface PairScenarioConfig {
   };
   readonly world: { readonly background_strength: number };
   readonly render: {
-    readonly engine: "BLENDER_EEVEE_NEXT";
+    readonly engine: "BLENDER_EEVEE_NEXT" | "CYCLES";
     readonly samples: number;
     readonly codec: "H264";
+    readonly use_gpu: boolean;
   };
   readonly expected_collision_frame: number;
   readonly violation: ViolationScenario;

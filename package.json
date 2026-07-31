@@ -1,6 +1,6 @@
 {
   "name": "physynth-studio",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "Portable research tooling for paired synthetic physics video datasets",
   "type": "module",
@@ -18,6 +18,7 @@
     "test:dataset": "tsx tests/integration/dataset-run.ts",
     "test:dataset-failure": "tsx tests/integration/dataset-run.ts --fail=3",
     "test:real-collision": "tsx tests/integration/real-collision-dataset.ts",
+    "test:gpu": "tsx tests/integration/real-collision-dataset.ts --cycles-gpu",
     "test:real-collision-failure": "tsx tests/integration/real-collision-dataset.ts --failure",
     "test:dataset-browser": "tsx tests/integration/dataset-browser.ts",
     "typecheck": "tsc --noEmit",

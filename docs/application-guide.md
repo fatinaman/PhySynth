@@ -1,6 +1,6 @@
 # Application guide
 
-PhySynth 0.14 provides a complete UI for every visible workspace. The currently
+PhySynth 0.15 provides a complete UI for every visible workspace. The currently
 supported real physics generator is **Random Collision**. It creates deterministic
 correct/incorrect video pairs with an effect-before-cause temporal violation.
 

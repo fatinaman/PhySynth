@@ -118,6 +118,7 @@ export interface ExperimentConfig {
     readonly engine: "BLENDER_EEVEE_NEXT" | "CYCLES";
     readonly samples: number;
     readonly codec: "H264";
+    readonly useGpu: boolean;
   };
   readonly execution: {
     readonly concurrency: number;

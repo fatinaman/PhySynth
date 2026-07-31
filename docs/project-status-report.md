@@ -1,7 +1,7 @@
 # PhySynth Project Status
 
-**Version:** 0.14.0
-**Completed:** M0-M13
+**Version:** 0.15.0
+**Completed:** M0-M15
 **Next:** broader generator catalog and export formats
 
 ## Current capabilities
@@ -32,6 +32,8 @@
   canonical annotation inspection, filtering, and validation.
 - Every visible workspace is functional: Generator, Templates, Annotations, and
   Settings compose the existing secure services without exposing generic APIs.
+- Default-on GPU acceleration with Eevee sampling, Cycles OptiX/CUDA/HIP/Metal/oneAPI selection, NVENC, CPU fallback, and effective runtime metadata.
+
 ## Security boundary
 
 Electron retains `contextIsolation: true`, `nodeIntegration: false`,

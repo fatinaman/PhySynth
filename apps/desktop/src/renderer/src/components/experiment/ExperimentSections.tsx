@@ -145,10 +145,22 @@ export function AnnotationsSection({ config, update, issues }: SectionProps): Re
   );
 }
 
+export function RenderSection({ config, update, issues }: SectionProps): React.JSX.Element {
+  return (
+    <section className="form-section">
+      <div className="form-section-title"><span>06</span><div><h3>Rendering and acceleration</h3><p>Quality controls with automatic hardware acceleration and safe fallback.</p></div></div>
+      <div className="form-grid three">
+        <label>Render engine<select value={config.render.engine} onChange={(event) => update({ ...config, render: { ...config.render, engine: event.target.value as ExperimentConfig["render"]["engine"] } })}><option value="BLENDER_EEVEE_NEXT">Eevee · fast GPU raster</option><option value="CYCLES">Cycles · path traced</option></select></label>
+        <label>Render samples<input min="1" type="number" value={config.render.samples} onChange={(event) => update({ ...config, render: { ...config.render, samples: numeric(event.target.value) } })} /><FieldError issues={issues} path="render.samples" /></label>
+        <label className="gpu-setting"><span>Use GPU acceleration</span><span className="toggle-row"><input checked={config.render.useGpu} onChange={(event) => update({ ...config, render: { ...config.render, useGpu: event.target.checked } })} type="checkbox" /><strong>{config.render.useGpu ? "On · recommended" : "Off"}</strong></span><small>Cycles selects OptiX/CUDA automatically. Video uses NVENC when available. Eevee always requires graphics hardware.</small></label>
+      </div>
+    </section>
+  );
+}
 export function SplitsExecutionOutputSection({ config, update, issues }: SectionProps): React.JSX.Element {
   return (
     <section className="form-section">
-      <div className="form-section-title"><span>06</span><div><h3>Splits, execution and output</h3><p>Pair-safe split percentages and local destination.</p></div></div>
+      <div className="form-section-title"><span>07</span><div><h3>Splits, execution and output</h3><p>Pair-safe split percentages and local destination.</p></div></div>
       <div className="form-grid four">
         {(["train", "validation", "test"] as const).map((key) => <label key={key}>{key}<input type="number" value={config.splits[key]} onChange={(event) => update({ ...config, splits: { ...config.splits, [key]: numeric(event.target.value) } })} /></label>)}
         <label>Concurrency<input min="1" type="number" value={config.execution.concurrency} onChange={(event) => update({ ...config, execution: { concurrency: numeric(event.target.value) } })} /><small>M7 executes one worker; higher values are reserved.</small></label>

@@ -414,13 +414,14 @@ export function validateExperimentConfig(
     !["BLENDER_EEVEE_NEXT", "CYCLES"].includes(String(value.render.engine)) ||
     !Number.isSafeInteger(value.render.samples) ||
     Number(value.render.samples) < 1 ||
-    value.render.codec !== "H264"
+    value.render.codec !== "H264" ||
+    typeof value.render.useGpu !== "boolean"
   ) {
     issue(
       issues,
       "render",
       "RENDER",
-      "Render engine, positive sample count, and H264 codec are required.",
+      "Render engine, positive sample count, H264 codec, and GPU preference are required.",
     );
   }
   if (
@@ -491,6 +492,7 @@ export function createDefaultExperiment(
       engine: "BLENDER_EEVEE_NEXT",
       samples: 32,
       codec: "H264",
+      useGpu: true,
     },
     execution: { concurrency: 1 },
     output: { rootDirectory: outputRootDirectory },

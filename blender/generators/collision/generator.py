@@ -58,7 +58,40 @@ def _add_shape(spec: dict[str, Any]) -> bpy.types.Object:
     return obj
 
 
-def _configure_scene(scene: bpy.types.Scene, scenario: dict[str, Any]) -> None:
+def _configure_cycles_device(scene: bpy.types.Scene, use_gpu: bool) -> dict[str, Any]:
+    scene.cycles.samples = max(1, int(scene.get("physynth_samples", 1)))
+    if hasattr(scene.cycles, "use_denoising"):
+        scene.cycles.use_denoising = True
+    if not use_gpu:
+        scene.cycles.device = "CPU"
+        return {"gpu_enabled": False, "gpu_backend": "CPU", "gpu_devices": []}
+    addon = bpy.context.preferences.addons.get("cycles")
+    if addon is None:
+        scene.cycles.device = "CPU"
+        return {"gpu_enabled": False, "gpu_backend": "CPU_FALLBACK", "gpu_devices": []}
+    preferences = addon.preferences
+    for backend in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            preferences.compute_device_type = backend
+            preferences.get_devices()
+        except (TypeError, ValueError, RuntimeError):
+            continue
+        devices = [device for device in preferences.devices if device.type == backend]
+        if not devices:
+            continue
+        for device in preferences.devices:
+            device.use = device in devices
+        scene.cycles.device = "GPU"
+        return {
+            "gpu_enabled": True,
+            "gpu_backend": backend,
+            "gpu_devices": [device.name for device in devices],
+        }
+    scene.cycles.device = "CPU"
+    return {"gpu_enabled": False, "gpu_backend": "CPU_FALLBACK", "gpu_devices": []}
+
+
+def _configure_scene(scene: bpy.types.Scene, scenario: dict[str, Any]) -> dict[str, Any]:
     scene.frame_start = 1
     scene.frame_end = scenario["frame_count"]
     scene.render.fps = scenario["fps"]
@@ -66,18 +99,42 @@ def _configure_scene(scene: bpy.types.Scene, scenario: dict[str, Any]) -> None:
     scene.render.resolution_y = scenario["resolution"]["height"]
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = False
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.world.color = (0.025, 0.035, 0.055)
+    requested_engine = scenario["render"]["engine"]
+    samples = max(1, int(scenario["render"]["samples"]))
+    use_gpu = bool(scenario["render"].get("use_gpu", True))
+    scene["physynth_samples"] = samples
     engine_items = {
         item.identifier
         for item in scene.render.bl_rna.properties["engine"].enum_items
     }
-    scene.render.engine = (
-        "BLENDER_EEVEE_NEXT"
-        if "BLENDER_EEVEE_NEXT" in engine_items
-        else "BLENDER_EEVEE"
-    )
-    scene.render.film_transparent = False
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.world.color = (0.025, 0.035, 0.055)
+    if requested_engine == "CYCLES":
+        try:
+            scene.render.engine = "CYCLES"
+        except TypeError as error:
+            raise RuntimeError("The installed Blender build does not provide the Cycles render engine.") from error
+        runtime = _configure_cycles_device(scene, use_gpu)
+    else:
+        eevee_engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engine_items else "BLENDER_EEVEE"
+        if eevee_engine not in engine_items:
+            raise RuntimeError("The installed Blender build does not provide the Eevee render engine.")
+        scene.render.engine = eevee_engine
+        if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+            scene.eevee.taa_render_samples = samples
+        runtime = {
+            "gpu_enabled": True,
+            "gpu_backend": "EEVEE_GRAPHICS",
+            "gpu_devices": [],
+        }
+    runtime.update({
+        "requested_engine": requested_engine,
+        "effective_engine": scene.render.engine,
+        "samples": samples,
+        "gpu_requested": use_gpu,
+    })
+    print("PHYSYNTH_GPU " + json.dumps(runtime, sort_keys=True))
 
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0))
     floor = bpy.context.object
@@ -99,7 +156,7 @@ def _configure_scene(scene: bpy.types.Scene, scenario: dict[str, Any]) -> None:
     camera.data.lens = scenario["camera"]["lens_mm"]
     _look_at(camera, scenario["camera"]["target"])
     scene.camera = camera
-
+    return runtime
 
 def _simulate_correct(scenario: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
     scene = _clear()
@@ -274,9 +331,9 @@ def _render_variant(
     trajectory: list[dict[str, Any]],
     directory: Path,
     emit,
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     scene = _clear()
-    _configure_scene(scene, scenario)
+    render_runtime = _configure_scene(scene, scenario)
     objects = [_add_shape(spec) for spec in scenario["objects"]]
     frames_dir = directory / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
@@ -314,7 +371,7 @@ def _render_variant(
         emit(job_id, "FRAME_PROGRESS", frame=frame, total=scenario["frame_count"])
 
     emit(job_id, "VARIANT_COMPLETE", variant=variant)
-    return frame_annotations
+    return frame_annotations, render_runtime
 
 
 def _events(cause: int, effect: int, invalid: bool) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -353,6 +410,7 @@ def _annotation(
     cause_frame: int,
     effect_frame: int,
     blender_version: str,
+    render_runtime: dict[str, Any],
 ) -> dict[str, Any]:
     invalid = variant == "incorrect"
     selected = set(scenario["selected_annotations"])
@@ -420,6 +478,8 @@ def _annotation(
             "engine": scenario["render"]["engine"],
             "samples": scenario["render"]["samples"],
             "codec": "H264",
+            "use_gpu": scenario["render"].get("use_gpu", True),
+            **render_runtime,
         },
         "simulation": {
             "dummy_artifact": False,
@@ -438,7 +498,7 @@ def _annotation(
             "taxonomy_version": "1.0.0",
             "annotation_schema_version": "1.0",
             "scenario_parameters": scenario,
-            "render_parameters": scenario["render"],
+            "render_parameters": {**scenario["render"], "runtime": render_runtime},
             "violation_parameters": scenario["violation"],
             "generated_at": config["generated_at"],
         },
@@ -465,7 +525,7 @@ def generate_pair(job: dict[str, Any], emit) -> None:
     ):
         directory = staging / variant
         directory.mkdir(parents=True, exist_ok=True)
-        frames = _render_variant(job_id, variant, scenario, trajectory, directory, emit)
+        frames, render_runtime = _render_variant(job_id, variant, scenario, trajectory, directory, emit)
         annotation = _annotation(
             job,
             scenario,
@@ -474,12 +534,14 @@ def generate_pair(job: dict[str, Any], emit) -> None:
             cause,
             effect,
             bpy.app.version_string,
+            render_runtime,
         )
         _write_json(directory / "annotation.json", annotation)
         emit(job_id, "ANNOTATION_COMPLETE", variant=variant)
         outputs[variant] = {
             "collision_frame": cause,
             "initial_states": [entry["objects"][0] for entry in trajectory[:1]],
+            "render_runtime": render_runtime,
         }
     _write_json(staging / "generation-result.json", outputs)
     emit(job_id, "PAIR_VALIDATION_READY")

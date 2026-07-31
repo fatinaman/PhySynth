@@ -80,6 +80,7 @@ export function GeneratorPage({
           <span>{experiment.video.fps} FPS</span>
           <span>{experiment.render.engine.replace("BLENDER_", "")}</span>
           <span>{experiment.render.samples} samples</span>
+          <label className="gpu-quick-toggle"><input checked={experiment.render.useGpu} onChange={(event) => onChange({ ...experiment, render: { ...experiment.render, useGpu: event.target.checked } })} type="checkbox" /> GPU {experiment.render.useGpu ? "ON" : "OFF"}</label>
           <span>{experiment.annotations.selected.length} annotations</span>
         </div>
         <div className="output-picker"><div><span>Dataset output root</span><strong title={experiment.output.rootDirectory}>{experiment.output.rootDirectory}</strong></div><button type="button" onClick={async () => { const directory = await window.physynth.chooseExperimentOutputDirectory(); if (directory !== null) onChange({ ...experiment, output: { rootDirectory: directory } }); }}>Choose folder</button></div>

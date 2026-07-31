@@ -6,6 +6,7 @@ import {
   AnnotationsSection,
   DatasetSection,
   ExperimentIdentitySection,
+  RenderSection,
   SplitsExecutionOutputSection,
   VideoSection,
   ViolationSection,
@@ -72,6 +73,7 @@ export function ExperimentPage({
       <VideoSection config={config} issues={issues} update={onChange} />
       <ViolationSection config={config} issues={issues} update={onChange} />
       <AnnotationsSection config={config} issues={issues} update={onChange} />
+      <RenderSection config={config} issues={issues} update={onChange} />
       <SplitsExecutionOutputSection config={config} issues={issues} update={onChange} />
     </div>
   );

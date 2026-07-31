@@ -70,3 +70,15 @@ M8's `BlenderPairRunner` uses the same invocation contract with
 `GENERATE_PAIR`. Blender renders exact PNG frames and emits progress. The runner
 then uses application-bundled FFmpeg through `spawn` with `shell: false` to
 assemble broadly playable H.264/YUV420P MP4 files.
+
+## GPU acceleration
+
+When `render.useGpu` is enabled (the default), Cycles selects every compatible
+device on the first available backend in this order: OptiX, CUDA, HIP, Metal,
+oneAPI. With no compatible device it records a CPU fallback. Eevee uses the
+graphics renderer and applies the requested render sample count.
+
+The runner separately probes the bundled FFmpeg executable for `h264_nvenc`.
+When available it encodes both pair variants with NVENC; a failed hardware
+encode is retried with libx264 and the pair is normalized to one encoder.
+Blender and FFmpeg are always launched with `spawn` and `shell: false`.

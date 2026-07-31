@@ -1,6 +1,6 @@
 # Milestone Plan
 
-M0 through M13 are implemented.
+M0 through M15 are implemented.
 
 - **M0 Architecture (complete):** contracts, schemas, taxonomy, and foundation.
 - **M1 Electron Foundation (complete):** secure Electron, React, TypeScript, Vite, and navigation.
@@ -16,8 +16,10 @@ M0 through M13 are implemented.
 - **M11 Dataset Browser (complete):** dataset opening, summaries, filters, pair listing, and validation.
 - **M12 Pair and Frame Inspector (complete):** synchronized media, frame navigation, and overlays.
 - **M13 Temporal Review (complete):** timelines, event jumps, causal review, and object-state comparison.
+- **M14 Functional Workspaces (complete):** all visible routes connected to supported services.
+- **M15 GPU Acceleration (complete):** default-on Eevee/Cycles GPU rendering and NVENC with fallback.
 
-Every visible workspace is functional in 0.14. Random Collision is the only real
+Every visible workspace is functional in 0.15. Random Collision is the only real
 annotation-aware generator currently advertised. Future work may add generator
 contracts, export formats, concurrency, interrupted-run recovery, and signed
 distribution without weakening existing dataset or Electron security contracts.

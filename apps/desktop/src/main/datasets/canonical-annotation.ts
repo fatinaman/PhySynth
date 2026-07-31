@@ -36,6 +36,7 @@ export interface PersistedCanonicalAnnotation {
     readonly height: number;
     readonly engine: string;
     readonly samples: number;
+    readonly use_gpu: boolean;
   };
   readonly simulation: {
     readonly dummy_artifact: boolean;
@@ -127,6 +128,7 @@ export function buildCanonicalAnnotation(options: {
       height: config.video.resolution.height,
       engine: config.render.engine,
       samples: config.render.samples,
+      use_gpu: config.render.useGpu,
     },
     simulation: { dummy_artifact: true, split: pair.split },
     reproducibility: {

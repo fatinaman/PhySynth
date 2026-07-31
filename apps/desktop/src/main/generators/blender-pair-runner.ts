@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createWriteStream } from "node:fs";
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import type { BlenderInstallation } from "../../../../../packages/contracts/src/domain.js";
@@ -20,6 +20,21 @@ const ffmpegPath = createRequire(import.meta.url)("ffmpeg-static") as
   | string
   | null;
 
+export type VideoEncoder = "h264_nvenc" | "libx264";
+
+export interface VideoEncodingResult {
+  readonly requestedGpu: boolean;
+  readonly encoder: VideoEncoder;
+  readonly hardwareAccelerated: boolean;
+  readonly fallbackReason: string | null;
+}
+
+export function preferredVideoEncoder(
+  useGpu: boolean,
+  nvencAvailable: boolean,
+): VideoEncoder {
+  return useGpu && nvencAvailable ? "h264_nvenc" : "libx264";
+}
 export interface BlenderPairProgress {
   readonly phase:
     | "CORRECT"
@@ -103,22 +118,132 @@ export class BlenderPairRunner {
       options.stagingDirectory,
       options.onProgress,
     );
-    await this.encodeVideo(options.stagingDirectory, "correct", options.scenario.fps);
-    await this.encodeVideo(options.stagingDirectory, "incorrect", options.scenario.fps);
+    const nvencAvailable = options.scenario.render.use_gpu
+      ? await this.hasNvencEncoder()
+      : false;
+    if (this.cancellationRequested) throw new Error("CANCELLED");
+    const encoder = preferredVideoEncoder(
+      options.scenario.render.use_gpu,
+      nvencAvailable,
+    );
+    let correctEncoding = await this.encodeVideo(
+      options.stagingDirectory,
+      "correct",
+      options.scenario.fps,
+      encoder,
+      options.scenario.render.use_gpu,
+    );
+    let incorrectEncoding = await this.encodeVideo(
+      options.stagingDirectory,
+      "incorrect",
+      options.scenario.fps,
+      encoder,
+      options.scenario.render.use_gpu,
+    );
+    if (correctEncoding.encoder !== incorrectEncoding.encoder) {
+      const fallbackReason = [
+        correctEncoding.fallbackReason,
+        incorrectEncoding.fallbackReason,
+      ].filter((value): value is string => value !== null).join(" ");
+      await this.runEncoder(options.stagingDirectory, "correct", options.scenario.fps, "libx264");
+      await this.runEncoder(options.stagingDirectory, "incorrect", options.scenario.fps, "libx264");
+      const consistentFallback: VideoEncodingResult = {
+        requestedGpu: options.scenario.render.use_gpu,
+        encoder: "libx264",
+        hardwareAccelerated: false,
+        fallbackReason: fallbackReason || "NVENC could not encode both pair variants consistently.",
+      };
+      correctEncoding = consistentFallback;
+      incorrectEncoding = consistentFallback;
+    }
+    await atomicWriteJson(join(options.stagingDirectory, "encoding.json"), {
+      correct: correctEncoding,
+      incorrect: incorrectEncoding,
+    });
+    await this.recordEncoding(options.stagingDirectory, "correct", correctEncoding);
+    await this.recordEncoding(options.stagingDirectory, "incorrect", incorrectEncoding);
   }
 
-  private encodeVideo(
+  private hasNvencEncoder(): Promise<boolean> {
+    if (ffmpegPath === null) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const child = spawn(
+        ffmpegPath,
+        ["-hide_banner", "-encoders"],
+        { shell: false, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
+      );
+      this.child = child;
+      let output = "";
+      const collect = (chunk: Buffer): void => {
+        output = `${output}${chunk.toString("utf8")}`.slice(-512_000);
+      };
+      child.stdout.on("data", collect);
+      child.stderr.on("data", collect);
+      child.once("error", () => {
+        this.child = null;
+        resolve(false);
+      });
+      child.once("close", (code) => {
+        this.child = null;
+        resolve(code === 0 && /\bh264_nvenc\b/.test(output));
+      });
+    });
+  }
+
+  private async encodeVideo(
     stagingDirectory: string,
     variant: "correct" | "incorrect",
     fps: number,
-  ): Promise<void> {
+    preferred: VideoEncoder,
+    requestedGpu: boolean,
+  ): Promise<VideoEncodingResult> {
     if (ffmpegPath === null) {
       throw new Error("The bundled FFmpeg executable is unavailable.");
     }
+    if (preferred === "h264_nvenc") {
+      try {
+        await this.runEncoder(stagingDirectory, variant, fps, "h264_nvenc");
+        return {
+          requestedGpu,
+          encoder: "h264_nvenc",
+          hardwareAccelerated: true,
+          fallbackReason: null,
+        };
+      } catch (error) {
+        if (this.cancellationRequested) throw error;
+        const fallbackReason = error instanceof Error ? error.message : "NVENC failed.";
+        await this.runEncoder(stagingDirectory, variant, fps, "libx264");
+        return {
+          requestedGpu,
+          encoder: "libx264",
+          hardwareAccelerated: false,
+          fallbackReason,
+        };
+      }
+    }
+    await this.runEncoder(stagingDirectory, variant, fps, "libx264");
+    return {
+      requestedGpu,
+      encoder: "libx264",
+      hardwareAccelerated: false,
+      fallbackReason: requestedGpu ? "NVENC is unavailable in the bundled FFmpeg build." : null,
+    };
+  }
+
+  private runEncoder(
+    stagingDirectory: string,
+    variant: "correct" | "incorrect",
+    fps: number,
+    encoder: VideoEncoder,
+  ): Promise<void> {
     return new Promise((resolve, reject) => {
       const directory = join(stagingDirectory, variant);
+      const codecArguments =
+        encoder === "h264_nvenc"
+          ? ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "23", "-b:v", "0"]
+          : ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23"];
       const child = spawn(
-        ffmpegPath,
+        ffmpegPath!,
         [
           "-y",
           "-hide_banner",
@@ -128,12 +253,7 @@ export class BlenderPairRunner {
           String(fps),
           "-i",
           join(directory, "frames", "frame_%06d.png"),
-          "-c:v",
-          "libx264",
-          "-preset",
-          "veryfast",
-          "-crf",
-          "23",
+          ...codecArguments,
           "-pix_fmt",
           "yuv420p",
           "-movflags",
@@ -149,17 +269,45 @@ export class BlenderPairRunner {
       });
       child.once("error", (error) => {
         this.child = null;
-        reject(new Error(`Bundled FFmpeg failed to start: ${error.message}`));
+        reject(new Error(`${encoder} failed to start: ${error.message}`));
       });
       child.once("close", (code) => {
         this.child = null;
         if (this.cancellationRequested) reject(new Error("CANCELLED"));
         else if (code === 0) resolve();
-        else reject(new Error(`H.264 encoding failed: ${errorOutput.trim()}`));
+        else reject(new Error(`${encoder} encoding failed: ${errorOutput.trim()}`));
       });
     });
   }
 
+  private async recordEncoding(
+    stagingDirectory: string,
+    variant: "correct" | "incorrect",
+    encoding: VideoEncodingResult,
+  ): Promise<void> {
+    const path = join(stagingDirectory, variant, "annotation.json");
+    const annotation = JSON.parse(await readFile(path, "utf8")) as {
+      render: Record<string, unknown>;
+      reproducibility: Record<string, unknown> & {
+        render_parameters?: Record<string, unknown>;
+      };
+    };
+    await atomicWriteJson(path, {
+      ...annotation,
+      render: {
+        ...annotation.render,
+        video_encoder: encoding.encoder,
+        video_hardware_accelerated: encoding.hardwareAccelerated,
+      },
+      reproducibility: {
+        ...annotation.reproducibility,
+        render_parameters: {
+          ...(annotation.reproducibility.render_parameters ?? {}),
+          video_encoding: encoding,
+        },
+      },
+    });
+  }
   private spawnAndWait(
     executable: string,
     job: BlenderJobEnvelope,

@@ -466,3 +466,7 @@ button:focus-visible { outline: 2px solid #67dfc0; outline-offset: 2px; }
   .compact-run-card { grid-template-columns: repeat(3, 1fr); }
   .compact-run-card button { grid-column: 1 / -1; }
 }
+.gpu-setting .toggle-row { display: flex; flex-direction: row; align-items: center; gap: 9px; height: 36px; padding: 0 10px; border: 1px solid #285044; border-radius: 8px; color: #73ddc0; background: #10221c; }
+.gpu-setting .toggle-row input, .gpu-quick-toggle input { width: auto; height: auto; accent-color: #65d8b9; }
+.gpu-setting .toggle-row strong { color: #83dfc6; font-size: 9px; text-transform: none; }
+.generator-summary-line .gpu-quick-toggle { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #34705e; border-radius: 6px; color: #76dec1; background: #10231d; cursor: pointer; font-size: 8px; font-weight: 800; }

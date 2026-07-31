@@ -175,3 +175,22 @@ protocol rather than renderer filesystem access. Pair and frame inspection use
 canonical annotations as their source of truth. The functional Generator,
 Templates, Annotations, and Settings workspaces compose existing typed services;
 they do not add generic IPC, filesystem, shell, or process access.
+
+## M15 GPU acceleration decision
+
+`ExperimentConfig.render.useGpu` is an explicit, default-on preference. Legacy
+1.0 experiment files that predate the field migrate to `true` while malformed
+new configurations remain rejected by the main-process validator.
+
+GPU selection stays inside trusted execution services. Blender Cycles probes
+OptiX, CUDA, HIP, Metal, then oneAPI and records the selected backend and device;
+if no suitable device exists it safely uses CPU. Eevee remains graphics-backed
+and applies the configured render sample count. The main process probes the
+bundled FFmpeg encoder list using `spawn` with `shell: false`, prefers NVENC when
+requested and available, and retries with libx264 if hardware encoding fails.
+Both variants in a pair always use the same final encoder.
+
+The dataset worker remains serial. Concurrent Blender workers can oversubscribe
+VRAM—especially on the tested 4 GiB GPU—and reduce reliability rather than
+increase throughput. Runtime annotations and `encoding.json` make the effective
+engine, compute backend, devices, sample count, and video encoder auditable.

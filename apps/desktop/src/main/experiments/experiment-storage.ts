@@ -10,6 +10,23 @@ import {
   validateExperimentConfig,
 } from "../../../../../packages/contracts/src/experiment-validation.js";
 
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function migrateExperimentConfig(value: unknown): unknown {
+  if (!record(value) || value.schemaVersion !== "1.0" || !record(value.render)) {
+    return value;
+  }
+  if (typeof value.render.useGpu === "boolean") return value;
+  return {
+    ...value,
+    render: {
+      ...value.render,
+      useGpu: true,
+    },
+  };
+}
 function customScriptHashIssue(config: ExperimentConfig): ValidationIssue | null {
   if (config.source.type !== "CUSTOM_SCRIPT") return null;
   const actual = createHash("sha256")
@@ -74,7 +91,8 @@ export async function loadExperimentFile(
   filePath: string,
 ): Promise<ExperimentOperationResult> {
   try {
-    const value: unknown = JSON.parse(await readFile(filePath, "utf8"));
+    const parsed: unknown = JSON.parse(await readFile(filePath, "utf8"));
+    const value = migrateExperimentConfig(parsed);
     const issues = validateExperimentForPersistence(value);
     if (issues.length > 0 || !isExperimentConfig(value)) {
       const unsupported = issues.some(

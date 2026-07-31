@@ -130,7 +130,7 @@ export function createPairScenario(
   return {
     schema_version: "1.0",
     generator_id: "RANDOM_COLLISION",
-    generator_version: "1.0.0",
+    generator_version: "1.1.0",
     pair_id: pairId(pairIndex),
     pair_seed: seed,
     frame_count: config.video.totalFrames,
@@ -156,9 +156,10 @@ export function createPairScenario(
     },
     world: { background_strength: 0.16 },
     render: {
-      engine: "BLENDER_EEVEE_NEXT",
-      samples: Math.min(config.render.samples, 16),
+      engine: config.render.engine,
+      samples: config.render.samples,
       codec: "H264",
+      use_gpu: config.render.useGpu,
     },
     expected_collision_frame: collisionFrame,
     violation: {

@@ -44,6 +44,7 @@ npm run test:blender
 npm run test:script-validation
 npm run test:real-collision
 npm run test:real-collision-failure
+npm run test:gpu
 ```
 
 Run the no-Blender dataset integrations:
@@ -59,7 +60,7 @@ its MP4 and PNG files are non-playable contract fixtures.
 Custom Blender scripts execute native Python with the current user's
 permissions and are not sandboxed. Only validate scripts you trust.
 
-See [docs/application-guide.md](docs/application-guide.md), [docs/architecture.md](docs/architecture.md), and
+See [docs/application-guide.md](docs/application-guide.md), [docs/gpu-acceleration.md](docs/gpu-acceleration.md), [docs/architecture.md](docs/architecture.md), and
 [docs/custom-script-editor.md](docs/custom-script-editor.md) for the current
 design.
 

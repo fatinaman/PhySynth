@@ -145,11 +145,12 @@
     },
     "render": {
       "type": "object",
-      "required": ["engine", "samples", "codec"],
+      "required": ["engine", "samples", "codec", "useGpu"],
       "properties": {
         "engine": { "enum": ["BLENDER_EEVEE_NEXT", "CYCLES"] },
         "samples": { "type": "integer", "minimum": 1 },
-        "codec": { "const": "H264" }
+        "codec": { "const": "H264" },
+        "useGpu": { "type": "boolean" }
       },
       "additionalProperties": false
     },

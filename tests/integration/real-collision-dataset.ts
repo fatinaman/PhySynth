@@ -11,13 +11,18 @@ import { BlenderPairRunner } from "../../apps/desktop/src/main/generators/blende
 import { DatasetRunManager } from "../../apps/desktop/src/main/jobs/dataset-run-manager.ts";
 
 const failureMode = process.argv.includes("--failure");
+const cyclesGpuMode = process.argv.includes("--cycles-gpu");
+const pairCount = cyclesGpuMode ? 1 : failureMode ? 1 : 2;
+const totalFrames = cyclesGpuMode ? 16 : 48;
+const width = cyclesGpuMode ? 160 : 320;
+const height = cyclesGpuMode ? 120 : 240;
 const installation = await discoverBlender({ savedPath: null });
 if (installation === null) {
   console.error("Real collision integration failed: Blender was not found.");
   process.exitCode = 2;
 } else {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const outputRoot = resolve("test-output", `m8-m10-${failureMode ? "failure" : "acceptance"}-${stamp}`);
+  const outputRoot = resolve("test-output", `m8-m10-${cyclesGpuMode ? "cycles-gpu" : failureMode ? "failure" : "acceptance"}-${stamp}`);
   await mkdir(outputRoot, { recursive: true });
   const base = createDefaultExperiment(outputRoot);
   const selected = [
@@ -43,12 +48,12 @@ if (installation === null) {
   ] as const;
   const experiment: ExperimentConfig = {
     ...base,
-    experimentId: "experiment_m8_m10_acceptance",
-    experimentName: "M8-M10 Acceptance",
+    experimentId: cyclesGpuMode ? "experiment_cycles_gpu" : "experiment_m8_m10_acceptance",
+    experimentName: cyclesGpuMode ? "Cycles GPU Integration" : "M8-M10 Acceptance",
     dataset: {
       ...base.dataset,
-      name: failureMode ? "real_collision_failure" : "real_collision_acceptance",
-      pairCount: failureMode ? 1 : 2,
+      name: cyclesGpuMode ? "real_collision_cycles_gpu" : failureMode ? "real_collision_failure" : "real_collision_acceptance",
+      pairCount,
       seed: 42,
     },
     source: failureMode
@@ -66,10 +71,10 @@ if (installation === null) {
           parameters: {},
         },
     video: {
-      totalFrames: 48,
+      totalFrames,
       fps: 24,
       fpsPreset: 24,
-      resolution: { preset: "CUSTOM", width: 320, height: 240 },
+      resolution: { preset: "CUSTOM", width, height },
     },
     violation: {
       majorCategory: "TEMPORAL_CAUSAL",
@@ -78,9 +83,10 @@ if (installation === null) {
     },
     annotations: { selected },
     render: {
-      engine: "BLENDER_EEVEE_NEXT",
-      samples: 4,
+      engine: cyclesGpuMode ? "CYCLES" : "BLENDER_EEVEE_NEXT",
+      samples: cyclesGpuMode ? 2 : 4,
       codec: "H264",
+      useGpu: true,
     },
     execution: { concurrency: 1 },
   };
@@ -128,12 +134,12 @@ if (installation === null) {
     console.log(JSON.stringify({ state: run!.state, datasetDirectory }, null, 2));
   } else {
     assert.equal(run!.state, "COMPLETED", run!.error ?? run!.jobs.map((job) => job.error).join("\n"));
-    assert.equal(run!.completedCount, 2);
+    assert.equal(run!.completedCount, pairCount);
     const manifest = (await readFile(join(datasetDirectory, "manifest.jsonl"), "utf8"))
       .trim()
       .split(/\r?\n/);
-    assert.equal(manifest.length, 4);
-    for (let pairIndex = 1; pairIndex <= 2; pairIndex += 1) {
+    assert.equal(manifest.length, pairCount * 2);
+    for (let pairIndex = 1; pairIndex <= pairCount; pairIndex += 1) {
       const pairId = `pair_${String(pairIndex).padStart(6, "0")}`;
       const pairDirectory = join(datasetDirectory, "samples", pairId);
       const parameters = JSON.parse(
@@ -144,7 +150,7 @@ if (installation === null) {
         assert.ok((await stat(join(variantDirectory, "video.mp4"))).size > 1_024);
         assert.equal(
           (await readdir(join(variantDirectory, "frames"))).length,
-          48,
+          totalFrames,
         );
         const annotation = JSON.parse(
           await readFile(join(variantDirectory, "annotation.json"), "utf8"),
@@ -167,6 +173,13 @@ if (installation === null) {
               } | null;
             }[];
           }[];
+          render: {
+            gpu_requested: boolean;
+            gpu_enabled: boolean;
+            gpu_backend: string;
+            video_encoder: string;
+            video_hardware_accelerated: boolean;
+          };
           reproducibility: {
             pair_seed: number;
             scenario_parameters: { camera: unknown; light: unknown };
@@ -176,15 +189,22 @@ if (installation === null) {
           annotation.objects.map(({ object_id }) => object_id),
           ["object_001", "object_002"],
         );
-        assert.equal(annotation.frames.length, 48);
+        assert.equal(annotation.frames.length, totalFrames);
         assert.equal(annotation.reproducibility.pair_seed, parameters.pair_seed);
         assert.deepEqual(annotation.reproducibility.scenario_parameters.camera, parameters.camera);
         assert.deepEqual(annotation.reproducibility.scenario_parameters.light, parameters.light);
+        if (cyclesGpuMode) {
+          assert.equal(annotation.render.gpu_requested, true);
+          assert.equal(annotation.render.gpu_enabled, true);
+          assert.ok(["OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"].includes(annotation.render.gpu_backend));
+          assert.equal(annotation.render.video_encoder, "h264_nvenc");
+          assert.equal(annotation.render.video_hardware_accelerated, true);
+        }
         for (const frame of annotation.frames) {
           for (const object of frame.objects) {
             if (object.bbox_2d === null) continue;
-            assert.ok(object.bbox_2d.x_min >= 0 && object.bbox_2d.x_max < 320);
-            assert.ok(object.bbox_2d.y_min >= 0 && object.bbox_2d.y_max < 240);
+            assert.ok(object.bbox_2d.x_min >= 0 && object.bbox_2d.x_max < width);
+            assert.ok(object.bbox_2d.y_min >= 0 && object.bbox_2d.y_max < height);
           }
         }
         if (variant === "incorrect") {
