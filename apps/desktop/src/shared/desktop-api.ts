@@ -14,6 +14,15 @@ import type {
   ScriptValidationRequest,
   ScriptValidationStatus,
 } from "../../../../packages/contracts/src/script.js";
+import type {
+  DatasetBrowserSummary,
+  DatasetOpenResult,
+  PairInspectionBundle,
+  PairListQuery,
+  PairListResult,
+} from "../../../../packages/contracts/src/browser.js";
+import type { DatasetValidationResult } from "../../../../packages/contracts/src/dataset.js";
+import type { Variant } from "../../../../packages/contracts/src/domain.js";
 
 export const DESKTOP_IPC_CHANNELS = {
   getAppInfo: "app:get-info",
@@ -43,6 +52,13 @@ export const DESKTOP_IPC_CHANNELS = {
   cancelScriptValidation: "script:validation-cancel",
   openScriptValidationLogs: "script:validation-open-logs",
   scriptValidationChanged: "script:validation-changed",
+  openDatasetBrowser: "browser:open-dataset",
+  getDatasetBrowserSummary: "browser:get-summary",
+  listDatasetPairs: "browser:list-pairs",
+  getDatasetPair: "browser:get-pair",
+  getDatasetFrameUrl: "browser:get-frame-url",
+  validateBrowserDataset: "browser:validate-dataset",
+  validateBrowserPair: "browser:validate-pair",
 } as const;
 
 export interface AppInfo {
@@ -117,4 +133,15 @@ export interface PhysSynthDesktopApi {
   onScriptValidationChanged(
     listener: (status: ScriptValidationStatus) => void,
   ): () => void;
+  openDatasetBrowser(): Promise<DatasetOpenResult>;
+  getDatasetBrowserSummary(): Promise<DatasetBrowserSummary | null>;
+  listDatasetPairs(query: PairListQuery): Promise<PairListResult>;
+  getDatasetPair(pairId: string): Promise<PairInspectionBundle>;
+  getDatasetFrameUrl(
+    pairId: string,
+    variant: Variant,
+    frame: number,
+  ): Promise<string>;
+  validateBrowserDataset(): Promise<DatasetValidationResult>;
+  validateBrowserPair(pairId: string): Promise<DatasetValidationResult>;
 }

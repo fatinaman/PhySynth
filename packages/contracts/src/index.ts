@@ -6,3 +6,4 @@ export * from "./jobs.js";
 export * from "./protocol.js";
 export * from "./script.js";
 export * from "./generator.js";
+export * from "./browser.js";

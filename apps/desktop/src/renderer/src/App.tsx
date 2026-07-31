@@ -16,6 +16,7 @@ import { JobQueuePage } from "./pages/JobQueuePage.js";
 import { CustomScriptPage } from "./pages/CustomScriptPage.js";
 import type { ScriptValidationStatus } from "../../../../../packages/contracts/src/script.js";
 import { associateCustomScript } from "../../../../../packages/contracts/src/script.js";
+import { DatasetBrowserPage } from "./pages/DatasetBrowserPage.js";
 
 export function App(): React.JSX.Element {
   const [activePage, setActivePage] = useState<PageId>("dashboard");
@@ -146,6 +147,8 @@ export function App(): React.JSX.Element {
                 }
               }}
             />
+          ) : activePage === "browser" ? (
+            <DatasetBrowserPage />
           ) : (
             <PlaceholderPage page={activePage} />
           )}

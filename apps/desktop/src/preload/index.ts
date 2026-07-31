@@ -13,6 +13,8 @@ import type {
   ScriptValidationRequest,
   ScriptValidationStatus,
 } from "../../../../packages/contracts/src/script.js";
+import type { PairListQuery } from "../../../../packages/contracts/src/browser.js";
+import type { Variant } from "../../../../packages/contracts/src/domain.js";
 
 const api: PhysSynthDesktopApi = Object.freeze({
   getAppInfo: () => ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.getAppInfo),
@@ -102,6 +104,29 @@ const api: PhysSynthDesktopApi = Object.freeze({
       );
     };
   },
+  openDatasetBrowser: () =>
+    ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.openDatasetBrowser),
+  getDatasetBrowserSummary: () =>
+    ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.getDatasetBrowserSummary),
+  listDatasetPairs: (query: PairListQuery) =>
+    ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.listDatasetPairs, query),
+  getDatasetPair: (pairId: string) =>
+    ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.getDatasetPair, pairId),
+  getDatasetFrameUrl: (
+    pairId: string,
+    variant: Variant,
+    frame: number,
+  ) =>
+    ipcRenderer.invoke(
+      DESKTOP_IPC_CHANNELS.getDatasetFrameUrl,
+      pairId,
+      variant,
+      frame,
+    ),
+  validateBrowserDataset: () =>
+    ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.validateBrowserDataset),
+  validateBrowserPair: (pairId: string) =>
+    ipcRenderer.invoke(DESKTOP_IPC_CHANNELS.validateBrowserPair, pairId),
 });
 
 contextBridge.exposeInMainWorld("physynth", api);

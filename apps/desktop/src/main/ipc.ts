@@ -1,5 +1,12 @@
 import { join } from "node:path";
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  shell,
+  type OpenDialogOptions,
+} from "electron";
 import { BlenderService } from "./blender/blender-service.js";
 import { RuntimeTestRunner } from "./blender/runtime-test-runner.js";
 import { ExperimentService } from "./experiments/experiment-service.js";
@@ -7,6 +14,7 @@ import { DatasetRunManager } from "./jobs/dataset-run-manager.js";
 import { ScriptFileService } from "./scripts/script-file-service.js";
 import { ScriptValidationService } from "./scripts/script-validation-service.js";
 import { hashScriptSource } from "./scripts/script-utils.js";
+import { DatasetBrowserService } from "./datasets/dataset-browser-service.js";
 import {
   DESKTOP_IPC_CHANNELS,
   type AppInfo,
@@ -19,6 +27,7 @@ export function registerIpcHandlers(
   datasetRunManager: DatasetRunManager,
   scriptFileService: ScriptFileService,
   scriptValidationService: ScriptValidationService,
+  datasetBrowserService: DatasetBrowserService,
 ): void {
   ipcMain.handle(DESKTOP_IPC_CHANNELS.getAppInfo, (): AppInfo => {
     return {
@@ -110,6 +119,50 @@ export function registerIpcHandlers(
     if (directory === null) return false;
     return (await shell.openPath(directory)) === "";
   });
+  ipcMain.handle(DESKTOP_IPC_CHANNELS.openDatasetBrowser, async () => {
+    const owner = BrowserWindow.getFocusedWindow();
+    const options: OpenDialogOptions = {
+      title: "Open PhySynth Dataset",
+      buttonLabel: "Open Dataset",
+      properties: ["openDirectory"],
+    };
+    const result =
+      owner === null
+        ? await dialog.showOpenDialog(options)
+        : await dialog.showOpenDialog(owner, options);
+    const root = result.filePaths[0];
+    if (result.canceled || root === undefined) {
+      return {
+        ok: false,
+        code: "CANCELLED",
+        message: "Dataset selection was cancelled.",
+      };
+    }
+    return datasetBrowserService.open(root);
+  });
+  ipcMain.handle(DESKTOP_IPC_CHANNELS.getDatasetBrowserSummary, () =>
+    datasetBrowserService.currentSummary(),
+  );
+  ipcMain.handle(
+    DESKTOP_IPC_CHANNELS.listDatasetPairs,
+    (_event, query: unknown) => datasetBrowserService.listPairs(query),
+  );
+  ipcMain.handle(
+    DESKTOP_IPC_CHANNELS.getDatasetPair,
+    (_event, pairId: unknown) => datasetBrowserService.getPair(pairId),
+  );
+  ipcMain.handle(
+    DESKTOP_IPC_CHANNELS.getDatasetFrameUrl,
+    (_event, pairId: unknown, variant: unknown, frame: unknown) =>
+      datasetBrowserService.frameUrl(pairId, variant, frame),
+  );
+  ipcMain.handle(DESKTOP_IPC_CHANNELS.validateBrowserDataset, () =>
+    datasetBrowserService.validateOpenedDataset(),
+  );
+  ipcMain.handle(
+    DESKTOP_IPC_CHANNELS.validateBrowserPair,
+    (_event, pairId: unknown) => datasetBrowserService.validatePair(pairId),
+  );
 }
 
 export function unregisterIpcHandlers(): void {
@@ -137,4 +190,11 @@ export function unregisterIpcHandlers(): void {
   ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.validateScript);
   ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.cancelScriptValidation);
   ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.openScriptValidationLogs);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.openDatasetBrowser);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.getDatasetBrowserSummary);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.listDatasetPairs);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.getDatasetPair);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.getDatasetFrameUrl);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.validateBrowserDataset);
+  ipcMain.removeHandler(DESKTOP_IPC_CHANNELS.validateBrowserPair);
 }
