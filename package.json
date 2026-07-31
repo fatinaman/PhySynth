@@ -1,6 +1,6 @@
 {
   "name": "physynth-studio",
-  "version": "0.10.0",
+  "version": "0.13.0",
   "private": true,
   "description": "Portable research tooling for paired synthetic physics video datasets",
   "type": "module",
@@ -19,6 +19,7 @@
     "test:dataset-failure": "tsx tests/integration/dataset-run.ts --fail=3",
     "test:real-collision": "tsx tests/integration/real-collision-dataset.ts",
     "test:real-collision-failure": "tsx tests/integration/real-collision-dataset.ts --failure",
+    "test:dataset-browser": "tsx tests/integration/dataset-browser.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build"
   },
