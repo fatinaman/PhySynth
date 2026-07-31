@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ExperimentConfig } from "../../../../../../packages/contracts/src/experiment.js";
 import type { DatasetRun } from "../../../../../../packages/contracts/src/jobs.js";
+import { isPhysicsTemplateId, physicsTemplateName } from "../../../../../../packages/contracts/src/templates.js";
 import { Icon } from "../components/Icon.js";
 
 interface JobQueuePageProps {
@@ -22,13 +23,15 @@ export function JobQueuePage({
   const active =
     run !== null &&
     ["PREPARING_DATASET", "RUNNING", "CANCELLING"].includes(run.state);
-  const randomCollision =
+  const physicsTemplate =
     experiment?.source.type === "BUILT_IN_TEMPLATE" &&
-    experiment.source.templateId === "RANDOM_COLLISION";
+    isPhysicsTemplateId(experiment.source.templateId)
+      ? experiment.source.templateId
+      : null;
   const canStart =
     experiment !== null &&
     !active &&
-    (workerType === "DATASET_CONTRACT_TEST" || (blenderAvailable && randomCollision));
+    (workerType === "DATASET_CONTRACT_TEST" || (blenderAvailable && physicsTemplate !== null));
 
   const start = async (): Promise<void> => {
     if (experiment === null) return;
@@ -40,7 +43,7 @@ export function JobQueuePage({
       });
       setMessage(
         workerType === "BLENDER_COLLISION"
-          ? "Real Blender Random Collision generation started."
+          ? physicsTemplate === null ? "Real Blender generation started." : "Real Blender " + physicsTemplateName(physicsTemplate) + " generation started."
           : "Dummy contract test started. No Blender rendering will occur.",
       );
     } catch (error) {
@@ -55,7 +58,7 @@ export function JobQueuePage({
           <span className="section-kicker">M8–M10 · selectable worker</span>
           <h2>Dataset Job Queue</h2>
           <p>
-            Choose the fast contract fixture or real Blender Random Collision
+            Choose the fast contract fixture or a real Blender physics-template
             generation.
           </p>
         </div>
@@ -90,7 +93,7 @@ export function JobQueuePage({
               )
             }
           >
-            <option value="BLENDER_COLLISION">Real Blender — Random Collision</option>
+            <option value="BLENDER_COLLISION">Real Blender — selected physics template</option>
             <option value="DATASET_CONTRACT_TEST">Contract Test (dummy)</option>
           </select>
         </label>
@@ -109,8 +112,8 @@ export function JobQueuePage({
           {workerType === "BLENDER_COLLISION"
             ? !blenderAvailable
               ? "Blender is unavailable. Detect or locate it in Settings."
-              : !randomCollision
-                ? "Real mode requires the Random Collision template; custom scripts remain validation-only."
+              : physicsTemplate === null
+                ? "Real mode requires a supported physics template; custom scripts remain validation-only."
                 : "Real mode publishes playable paired media only after validation succeeds."
             : "Placeholder MP4 and PNG files are contract fixtures, not media."}
         </div>

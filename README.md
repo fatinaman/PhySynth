@@ -3,11 +3,10 @@
 PhySynth Studio is an open-source desktop application for producing paired,
 annotated synthetic physics-video datasets with a locally installed Blender.
 
-This repository contains **M0–M13**: secure Blender discovery and execution,
-the Monaco custom-script workflow, experiment configuration, deterministic real
-Random Collision generation, canonical publication, and synchronized dataset,
-frame, annotation, and temporal inspection. Every visible workspace is connected
-to a supported capability; unsupported physics generators are not advertised.
+This repository contains **M0–M16**: secure Blender discovery and execution,
+the Monaco custom-script workflow, experiment configuration, five deterministic real collision-physics templates, canonical publication, and synchronized dataset,
+frame, annotation, and temporal inspection. Every visible workspace is connected to a supported capability; every advertised
+physics template implements the complete dataset contract.
 
 ## Requirements
 

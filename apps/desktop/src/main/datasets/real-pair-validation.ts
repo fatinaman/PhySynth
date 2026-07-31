@@ -6,6 +6,7 @@ import type {
   PairMetadata,
 } from "../../../../../packages/contracts/src/dataset.js";
 import type { PairScenarioConfig } from "../../../../../packages/contracts/src/generator.js";
+import { isPhysicsTemplateId } from "../../../../../packages/contracts/src/templates.js";
 
 type RecordValue = Record<string, unknown>;
 
@@ -56,7 +57,7 @@ export class RealPairValidator {
       return { valid: false, issues };
     }
     if (
-      scenario.generator_id !== "RANDOM_COLLISION" ||
+      !isPhysicsTemplateId(scenario.generator_id) ||
       scenario.pair_seed !== pair.base_seed ||
       scenario.pair_id !== pair.pair_id
     ) {

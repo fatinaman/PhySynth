@@ -7,3 +7,4 @@ export * from "./protocol.js";
 export * from "./script.js";
 export * from "./generator.js";
 export * from "./browser.js";
+export * from "./templates.js";

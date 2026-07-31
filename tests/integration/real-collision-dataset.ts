@@ -4,6 +4,7 @@ import { resolve, join } from "node:path";
 import { createDefaultExperiment } from "../../packages/contracts/src/experiment-validation.ts";
 import type { ExperimentConfig } from "../../packages/contracts/src/experiment.ts";
 import type { DatasetRun } from "../../packages/contracts/src/jobs.ts";
+import { isPhysicsTemplateId, type PhysicsTemplateId } from "../../packages/contracts/src/templates.ts";
 import { discoverBlender } from "../../apps/desktop/src/main/blender/discovery.ts";
 import { DatasetManager } from "../../apps/desktop/src/main/datasets/dataset-manager.ts";
 import { DatasetValidator } from "../../apps/desktop/src/main/datasets/validators.ts";
@@ -12,17 +13,25 @@ import { DatasetRunManager } from "../../apps/desktop/src/main/jobs/dataset-run-
 
 const failureMode = process.argv.includes("--failure");
 const cyclesGpuMode = process.argv.includes("--cycles-gpu");
-const pairCount = cyclesGpuMode ? 1 : failureMode ? 1 : 2;
-const totalFrames = cyclesGpuMode ? 16 : 48;
-const width = cyclesGpuMode ? 160 : 320;
-const height = cyclesGpuMode ? 120 : 240;
+const templateArgument = process.argv.find((value) => value.startsWith("--template="));
+const templateValue = templateArgument?.slice("--template=".length) ?? "RANDOM_COLLISION";
+if (!isPhysicsTemplateId(templateValue)) {
+  throw new Error("Unsupported integration template: " + templateValue);
+}
+const templateId: PhysicsTemplateId = templateValue;
+const templateMode = templateId !== "RANDOM_COLLISION";
+const pairCount = cyclesGpuMode || templateMode ? 1 : failureMode ? 1 : 2;
+const totalFrames = cyclesGpuMode ? 16 : templateMode ? 32 : 48;
+const width = cyclesGpuMode || templateMode ? 160 : 320;
+const height = cyclesGpuMode || templateMode ? 120 : 240;
 const installation = await discoverBlender({ savedPath: null });
 if (installation === null) {
   console.error("Real collision integration failed: Blender was not found.");
   process.exitCode = 2;
 } else {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const outputRoot = resolve("test-output", `m8-m10-${cyclesGpuMode ? "cycles-gpu" : failureMode ? "failure" : "acceptance"}-${stamp}`);
+  const outputLabel = cyclesGpuMode ? "cycles-gpu" : failureMode ? "failure" : templateMode ? templateId.toLowerCase() : "acceptance";
+  const outputRoot = resolve("test-output", "m8-m10-" + outputLabel + "-" + stamp);
   await mkdir(outputRoot, { recursive: true });
   const base = createDefaultExperiment(outputRoot);
   const selected = [
@@ -48,11 +57,11 @@ if (installation === null) {
   ] as const;
   const experiment: ExperimentConfig = {
     ...base,
-    experimentId: cyclesGpuMode ? "experiment_cycles_gpu" : "experiment_m8_m10_acceptance",
-    experimentName: cyclesGpuMode ? "Cycles GPU Integration" : "M8-M10 Acceptance",
+    experimentId: cyclesGpuMode ? "experiment_cycles_gpu" : templateMode ? "experiment_" + templateId.toLowerCase() : "experiment_m8_m10_acceptance",
+    experimentName: cyclesGpuMode ? "Cycles GPU Integration" : templateMode ? templateId + " Integration" : "M8-M10 Acceptance",
     dataset: {
       ...base.dataset,
-      name: cyclesGpuMode ? "real_collision_cycles_gpu" : failureMode ? "real_collision_failure" : "real_collision_acceptance",
+      name: cyclesGpuMode ? "real_collision_cycles_gpu" : failureMode ? "real_collision_failure" : templateMode ? "real_" + templateId.toLowerCase() : "real_collision_acceptance",
       pairCount,
       seed: 42,
     },
@@ -66,7 +75,7 @@ if (installation === null) {
         }
       : {
           type: "BUILT_IN_TEMPLATE",
-          templateId: "RANDOM_COLLISION",
+          templateId,
           templateVersion: "1.0.0",
           parameters: {},
         },

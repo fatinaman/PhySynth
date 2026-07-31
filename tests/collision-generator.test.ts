@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createDefaultExperiment } from "../packages/contracts/src/experiment-validation.ts";
 import type { ExperimentConfig } from "../packages/contracts/src/experiment.ts";
+import { PHYSICS_TEMPLATES, type PhysicsTemplateId } from "../packages/contracts/src/templates.ts";
 import {
   createPairScenario,
   scenarioBaseInvariant,
@@ -49,6 +50,37 @@ test("same pair seed produces the same conservative collision scenario", () => {
   assert.deepEqual(scenarioBaseInvariant(first), scenarioBaseInvariant(second));
 });
 
+test("physics template catalog produces distinct deterministic training distributions", () => {
+  assert.equal(PHYSICS_TEMPLATES.length, 5);
+  assert.equal(new Set(PHYSICS_TEMPLATES.map(({ id }) => id)).size, 5);
+  const scenarioFor = (templateId: PhysicsTemplateId) => {
+    const base = collisionExperiment();
+    return createPairScenario({
+      ...base,
+      source: {
+        type: "BUILT_IN_TEMPLATE",
+        templateId,
+        templateVersion: "1.0.0",
+        parameters: {},
+      },
+    }, 1);
+  };
+  const elastic = scenarioFor("ELASTIC_COLLISION");
+  const inelastic = scenarioFor("INELASTIC_COLLISION");
+  const transfer = scenarioFor("MOMENTUM_TRANSFER");
+  const headOn = scenarioFor("HEAD_ON_COLLISION");
+  assert.ok(elastic.objects.every(({ restitution }) => restitution >= 0.9));
+  assert.ok(elastic.objects.every(({ object_class }) => object_class === "sphere"));
+  assert.ok(inelastic.objects.every(({ restitution }) => restitution <= 0.12));
+  assert.ok(transfer.objects[0].mass > transfer.objects[1].mass * 3);
+  assert.ok(headOn.objects[0].initial_velocity[0] > 0);
+  assert.ok(headOn.objects[1].initial_velocity[0] < 0);
+  for (const template of PHYSICS_TEMPLATES) {
+    const scenario = scenarioFor(template.id);
+    assert.equal(scenario.generator_id, template.id);
+    assert.deepEqual(scenario, scenarioFor(template.id));
+  }
+});
 test("different pair indices produce different deterministic scenarios", () => {
   const config = collisionExperiment();
   assert.notDeepEqual(createPairScenario(config, 1), createPairScenario(config, 2));

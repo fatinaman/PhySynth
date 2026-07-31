@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { ExperimentConfig } from "../../../../../../packages/contracts/src/experiment.js";
 import { validateExperimentConfig } from "../../../../../../packages/contracts/src/experiment-validation.js";
 import type { DatasetRun } from "../../../../../../packages/contracts/src/jobs.js";
+import { isPhysicsTemplateId, physicsTemplateName } from "../../../../../../packages/contracts/src/templates.js";
 import { Icon } from "../components/Icon.js";
 import type { PageId } from "../navigation.js";
 
@@ -23,10 +24,12 @@ export function GeneratorPage({
   const [message, setMessage] = useState<string | null>(null);
   const issues = useMemo(() => validateExperimentConfig(experiment), [experiment]);
   const active = run !== null && ["PREPARING_DATASET", "RUNNING", "CANCELLING"].includes(run.state);
-  const randomCollision =
+  const physicsTemplate =
     experiment.source.type === "BUILT_IN_TEMPLATE" &&
-    experiment.source.templateId === "RANDOM_COLLISION";
-  const realReady = blenderAvailable && randomCollision && issues.length === 0 && !active;
+    isPhysicsTemplateId(experiment.source.templateId)
+      ? experiment.source.templateId
+      : null;
+  const realReady = blenderAvailable && physicsTemplate !== null && issues.length === 0 && !active;
   const contractReady = issues.length === 0 && !active;
 
   const start = async (workerType: "BLENDER_COLLISION" | "DATASET_CONTRACT_TEST"): Promise<void> => {
@@ -62,7 +65,7 @@ export function GeneratorPage({
       {message !== null && <div className="form-message">{message}</div>}
       <section className="readiness-grid">
         <div className={blenderAvailable ? "ready" : "blocked"}><span>Blender</span><strong>{blenderAvailable ? "Ready" : "Unavailable"}</strong><small>Required for real rendering</small></div>
-        <div className={randomCollision ? "ready" : "blocked"}><span>Generator</span><strong>{randomCollision ? "Random Collision" : "Custom script"}</strong><small>{randomCollision ? "Annotation-aware" : "Validation only"}</small></div>
+        <div className={physicsTemplate !== null ? "ready" : "blocked"}><span>Generator</span><strong>{physicsTemplate === null ? "Custom script" : physicsTemplateName(physicsTemplate)}</strong><small>{physicsTemplate === null ? "Validation only" : "Annotation-aware"}</small></div>
         <div className={issues.length === 0 ? "ready" : "blocked"}><span>Configuration</span><strong>{issues.length === 0 ? "Valid" : `${issues.length} issue${issues.length === 1 ? "" : "s"}`}</strong><small>Checked again in the main process</small></div>
         <div><span>Output</span><strong title={experiment.output.rootDirectory}>{experiment.output.rootDirectory || "Not selected"}</strong><small>Dataset root directory</small></div>
       </section>

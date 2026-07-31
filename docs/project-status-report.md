@@ -1,8 +1,8 @@
 # PhySynth Project Status
 
-**Version:** 0.15.1
-**Completed:** M0-M15
-**Next:** broader generator catalog and export formats
+**Version:** 0.16.0
+**Completed:** M0-M16
+**Next:** non-collision mechanics templates and export formats
 
 ## Current capabilities
 
@@ -23,8 +23,9 @@
   split files, frames, staging, validation, and atomic pair publication.
 - Sequential dataset run and pair queue with progress, cancellation, logging,
   and injected-failure testing.
-- Selectable dummy contract worker and real Random Collision Blender worker.
-- Deterministic paired collision scenes, real PNG/H.264 media,
+- Selectable dummy contract worker and real Blender physics-template worker.
+- Five deterministic collision distributions—random, elastic, inelastic,
+  heavy-light momentum transfer, and head-on—plus real PNG/H.264 media,
   effect-before-collision labels, stable IDs, transforms, velocities, boxes,
   and tracks.
 

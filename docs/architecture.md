@@ -194,3 +194,17 @@ The dataset worker remains serial. Concurrent Blender workers can oversubscribe
 VRAM—especially on the tested 4 GiB GPU—and reduce reliability rather than
 increase throughput. Runtime annotations and `encoding.json` make the effective
 engine, compute backend, devices, sample count, and video encoder auditable.
+
+## M16 physics template catalog decision
+
+The renderer and main process consume one typed PHYSICS_TEMPLATES catalog.
+Each template ID selects a deterministic parameter profile inside the same
+audited Blender collision generator: shapes, initial velocities, masses,
+friction, and restitution vary while media, annotations, temporal intervention,
+validation, atomic publication, GPU execution, and security boundaries remain
+identical. Only catalog IDs at version 1.0.0 reach real generation.
+
+The initial expansion deliberately stays within two-body collision mechanics.
+This provides distinct momentum, kinetic-energy, mass-ratio, and relative-motion
+training distributions without presenting unimplemented projectile, pendulum,
+fluid, or deformable-body contracts as functional templates.

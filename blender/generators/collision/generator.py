@@ -235,9 +235,11 @@ def _incorrect_trajectory(
     del correct
     observed = scenario["violation"]["observed_effect_frame"]
     fps = scenario["fps"]
-    response_speed = 0.38
+    response_delta = 0.38
     a, b = scenario["objects"]
     u1 = a["initial_velocity"][0]
+    u2 = b["initial_velocity"][0]
+    response_velocity = u2 + response_delta
     half_sum = (
         a["dimensions"][0] / 2 + b["dimensions"][0] / 2
     )
@@ -247,8 +249,8 @@ def _incorrect_trajectory(
     for frame in range(1, scenario["frame_count"] + 1):
         time = (frame - 1) / fps
         ax = a["initial_location"][0] + u1 * time
-        bx = b["initial_location"][0] + (
-            response_speed * max(0.0, time - observed_time)
+        bx = b["initial_location"][0] + u2 * time + (
+            response_delta * max(0.0, time - observed_time)
         )
         pre_states.append((ax, bx))
         gap = abs(bx - ax)
@@ -262,13 +264,13 @@ def _incorrect_trajectory(
     restitution = (a["restitution"] + b["restitution"]) / 2
     v1 = (
         m1 * u1
-        + m2 * response_speed
-        - m2 * restitution * (u1 - response_speed)
+        + m2 * response_velocity
+        - m2 * restitution * (u1 - response_velocity)
     ) / (m1 + m2)
     v2 = (
         m1 * u1
-        + m2 * response_speed
-        + m1 * restitution * (u1 - response_speed)
+        + m2 * response_velocity
+        + m1 * restitution * (u1 - response_velocity)
     ) / (m1 + m2)
     contact_a, contact_b = pre_states[cause_frame - 1]
     contact_time = (cause_frame - 1) / fps
@@ -280,7 +282,7 @@ def _incorrect_trajectory(
         ax = contact_a + v1 * elapsed if after else pre_a
         bx = contact_b + v2 * elapsed if after else pre_b
         velocity_a = v1 if after else u1
-        velocity_b = v2 if after else (response_speed if frame >= observed else 0.0)
+        velocity_b = v2 if after else (response_velocity if frame >= observed else u2)
         states = []
         for spec, x, velocity in (
             (a, ax, velocity_a),

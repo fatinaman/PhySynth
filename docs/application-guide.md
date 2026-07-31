@@ -1,8 +1,8 @@
 # Application guide
 
-PhySynth 0.15 provides a complete UI for every visible workspace. The currently
-supported real physics generator is **Random Collision**. It creates deterministic
-correct/incorrect video pairs with an effect-before-cause temporal violation.
+PhySynth 0.16 provides a complete UI for every visible workspace. Five production
+physics templates create deterministic correct/incorrect video pairs with an
+effect-before-cause temporal violation.
 
 ## First run
 
@@ -14,7 +14,8 @@ correct/incorrect video pairs with an effect-before-cause temporal violation.
 
 ## Generate a real dataset
 
-1. Open **Templates** and choose **Use Random Collision**.
+1. Open **Templates** and choose Random Collision, Elastic Collision, Inelastic
+   Collision, Heavy-Light Transfer, or Head-On Collision.
 2. In **Generator**, set the dataset name, pair count, frame count, seed, and
    output folder. Use **Configure details** for FPS, resolution, render settings,
    split percentages, timing, and all other experiment fields.
@@ -35,8 +36,8 @@ samples. High resolutions and large pair counts can take substantially longer.
   shortcuts to generation or browsing.
 - **Generator:** readiness checks, quick experiment controls, output selection,
   real generation, contract testing, and current-run progress.
-- **Templates:** supported source catalog. Random Collision is the only source
-  with the complete real dataset contract today.
+- **Templates:** five production collision-physics distributions with complete
+  paired-media, annotation, reproducibility, and publication contracts.
 - **Custom Script:** Monaco Python editing, native load/save, SHA-256 identity,
   Blender validation, cancellation, and complete logs.
 - **Experiment Config:** full validated and serializable experiment editor.
@@ -50,7 +51,7 @@ samples. High resolutions and large pair counts can take substantially longer.
 
 ## Contract test versus real generation
 
-**Real Blender - Random Collision** produces playable media. **Contract Test**
+**Real Blender - selected physics template** produces playable media. **Contract Test**
 is a fast developer check whose placeholder MP4/PNG files are intentionally not
 playable. Custom scripts can be associated with experiments and validated, but
 are not accepted by the real annotation-aware generator.

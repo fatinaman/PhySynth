@@ -1,4 +1,5 @@
 import type { AnnotationId, ExperimentConfig } from "./experiment.js";
+import type { PhysicsTemplateId } from "./templates.js";
 
 export type DatasetWorkerType =
   | "DATASET_CONTRACT_TEST"
@@ -35,8 +36,8 @@ export interface ViolationScenario {
 
 export interface PairScenarioConfig {
   readonly schema_version: "1.0";
-  readonly generator_id: "RANDOM_COLLISION";
-  readonly generator_version: "1.1.0";
+  readonly generator_id: PhysicsTemplateId;
+  readonly generator_version: "1.2.0";
   readonly pair_id: string;
   readonly pair_seed: number;
   readonly frame_count: number;

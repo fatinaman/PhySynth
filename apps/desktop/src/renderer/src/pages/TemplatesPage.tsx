@@ -1,4 +1,8 @@
 import type { ExperimentConfig } from "../../../../../../packages/contracts/src/experiment.js";
+import {
+  PHYSICS_TEMPLATES,
+  type PhysicsTemplateId,
+} from "../../../../../../packages/contracts/src/templates.js";
 import { Icon } from "../components/Icon.js";
 import type { PageId } from "../navigation.js";
 
@@ -9,13 +13,15 @@ interface TemplatesPageProps {
 }
 
 export function TemplatesPage({ experiment, onChange, onNavigate }: TemplatesPageProps): React.JSX.Element {
-  const useRandomCollision = (): void => {
+  const useTemplate = (templateId: PhysicsTemplateId): void => {
+    const template = PHYSICS_TEMPLATES.find(({ id }) => id === templateId);
+    if (template === undefined) return;
     onChange({
       ...experiment,
       source: {
         type: "BUILT_IN_TEMPLATE",
-        templateId: "RANDOM_COLLISION",
-        templateVersion: "1.0.0",
+        templateId,
+        templateVersion: template.version,
         parameters: {},
       },
       violation: {
@@ -31,24 +37,26 @@ export function TemplatesPage({ experiment, onChange, onNavigate }: TemplatesPag
     <div className="functional-page templates-page">
       <div className="page-toolbar">
         <div>
-          <span className="section-kicker">Supported generation sources</span>
+          <span className="section-kicker">Production-ready physics sources</span>
           <h2>Templates</h2>
-          <p>Select a generator with a defined reproducibility and annotation contract.</p>
+          <p>Select a deterministic generator distribution with paired media and canonical annotations.</p>
         </div>
       </div>
       <section className="template-grid">
-        <article className="template-card featured">
-          <div className="template-card-icon"><Icon name="spark" size={26} /></div>
-          <span className="status-pill">Production ready</span>
-          <h3>Random Collision</h3>
-          <p>Creates deterministic correct/incorrect collision pairs with an effect-before-cause temporal violation.</p>
-          <ul>
-            <li>Playable H.264 video and PNG frames</li>
-            <li>Stable object IDs, transforms, velocities, boxes, and tracks</li>
-            <li>Canonical events, causal relationships, and pair-safe splits</li>
-          </ul>
-          <button className="primary-button" onClick={useRandomCollision} type="button">Use Random Collision</button>
-        </article>
+        {PHYSICS_TEMPLATES.map((template, index) => (
+          <article className={"template-card" + (index === 0 ? " featured" : "")} key={template.id}>
+            <div className="template-card-icon"><Icon name="spark" size={26} /></div>
+            <span className="status-pill">Production ready</span>
+            <h3>{template.name}</h3>
+            <p>{template.shortDescription}</p>
+            <ul>
+              {template.focus.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <button className="primary-button" onClick={() => useTemplate(template.id)} type="button">
+              Use {template.name}
+            </button>
+          </article>
+        ))}
         <article className="template-card">
           <div className="template-card-icon"><Icon name="code" size={26} /></div>
           <span className="status-pill warning">Validation workflow</span>
@@ -64,7 +72,7 @@ export function TemplatesPage({ experiment, onChange, onNavigate }: TemplatesPag
       </section>
       <section className="capability-note">
         <Icon name="shield" size={20} />
-        <div><strong>Why only one real template?</strong><p>PhySynth lists only generators that implement the complete paired-media and annotation contract. Unsupported generators are not presented as if they work.</p></div>
+        <div><strong>Complete generation contracts</strong><p>Every listed physics template produces deterministic correct/incorrect videos, frames, object tracks, physical parameters, temporal events, and pair-safe dataset records.</p></div>
       </section>
     </div>
   );
