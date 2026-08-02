@@ -144,13 +144,14 @@ export class RealPairValidator {
       issue(issues, path, "CORRECT_ORDER", "Correct sample does not preserve cause-before-effect ordering.");
     }
     const frames = Array.isArray(annotation.frames) ? annotation.frames : [];
+    const expectedObjectIds = scenario.objects.map(({ object_id }) => object_id);
     if (frames.length !== scenario.frame_count) {
       issue(issues, path, "FRAME_ANNOTATIONS", "Per-frame annotation count is incorrect.");
     }
     for (const frame of frames.filter(record)) {
       const objects = Array.isArray(frame.objects) ? frame.objects : [];
       const ids = objects.filter(record).map((object) => object.object_id);
-      if (JSON.stringify(ids) !== JSON.stringify(["object_001", "object_002"])) {
+      if (JSON.stringify(ids) !== JSON.stringify(expectedObjectIds)) {
         issue(issues, path, "OBJECT_IDS", "Stable object IDs are missing from a frame.");
       }
       for (const object of objects.filter(record)) {

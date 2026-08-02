@@ -5,14 +5,14 @@
   "type": "object",
   "required": [
     "schema_version", "generator_id", "generator_version", "pair_id",
-    "pair_seed", "frame_count", "fps", "resolution", "objects", "gravity",
+    "pair_seed", "frame_count", "fps", "resolution", "objects", "gravity", "scene_kind",
     "camera", "light", "world", "render", "expected_collision_frame",
     "violation", "selected_annotations"
   ],
   "properties": {
     "schema_version": { "const": "1.0" },
-    "generator_id": { "enum": ["RANDOM_COLLISION", "ELASTIC_COLLISION", "INELASTIC_COLLISION", "MOMENTUM_TRANSFER", "HEAD_ON_COLLISION"] },
-    "generator_version": { "const": "1.2.0" },
+    "generator_id": { "enum": ["RANDOM_COLLISION", "ELASTIC_COLLISION", "INELASTIC_COLLISION", "MOMENTUM_TRANSFER", "HEAD_ON_COLLISION", "PENDULUM_WRECKING_BALL", "TOWER_STABILITY", "NEWTONS_CRADLE", "DOMINO_CHAIN_REACTION"] },
+    "generator_version": { "const": "2.0.0" },
     "pair_id": { "type": "string", "pattern": "^pair_[0-9]{6}$" },
     "pair_seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
     "frame_count": { "type": "integer", "minimum": 16 },
@@ -29,7 +29,7 @@
     "objects": {
       "type": "array",
       "minItems": 2,
-      "maxItems": 2,
+      "maxItems": 12,
       "items": {
         "type": "object",
         "required": [
@@ -40,6 +40,7 @@
       }
     },
     "gravity": { "type": "array", "minItems": 3, "maxItems": 3 },
+    "scene_kind": { "enum": ["TWO_BODY_COLLISION", "PENDULUM_WRECKING_BALL", "TOWER_STABILITY", "NEWTONS_CRADLE", "DOMINO_CHAIN_REACTION"] },
     "camera": { "type": "object" },
     "light": { "type": "object" },
     "world": { "type": "object" },

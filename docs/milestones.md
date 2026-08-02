@@ -1,6 +1,6 @@
 # Milestone Plan
 
-M0 through M16 are implemented.
+M0 through M17 are implemented.
 
 - **M0 Architecture (complete):** contracts, schemas, taxonomy, and foundation.
 - **M1 Electron Foundation (complete):** secure Electron, React, TypeScript, Vite, and navigation.
@@ -19,8 +19,9 @@ M0 through M16 are implemented.
 - **M14 Functional Workspaces (complete):** all visible routes connected to supported services.
 - **M15 GPU Acceleration (complete):** default-on Eevee/Cycles GPU rendering and NVENC with fallback.
 - **M16 Physics Template Catalog (complete):** five deterministic collision distributions with real paired output.
+- **M17 Multi-Object Physics & macOS (complete):** pendulum, tower, cradle, domino, and native x64/arm64 DMG automation.
 
-Every visible workspace is functional in 0.16. Five real annotation-aware
-collision-physics templates are available. Future work may add generator
+Every visible workspace is functional in 0.17. Nine real annotation-aware
+rigid-body and causal templates are available. Future work may add generator
 contracts, export formats, concurrency, interrupted-run recovery, and signed
 distribution without weakening existing dataset or Electron security contracts.

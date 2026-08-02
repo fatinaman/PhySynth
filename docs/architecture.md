@@ -208,3 +208,17 @@ The initial expansion deliberately stays within two-body collision mechanics.
 This provides distinct momentum, kinetic-energy, mass-ratio, and relative-motion
 training distributions without presenting unimplemented projectile, pendulum,
 fluid, or deformable-body contracts as functional templates.
+
+## M17 multi-object and macOS decision
+
+PairScenarioConfig now permits a bounded array of stable object IDs while
+retaining the same canonical frame, event, causal relationship, validation, and
+atomic publication contracts. Collision presets use the existing two-body
+solver. Pendulum, tower, cradle, and domino scenes use deterministic analytical
+trajectories with a controlled effect-before-cause intervention. The renderer
+still receives no generic process or filesystem capability.
+
+macOS packages are built natively per architecture in GitHub Actions: Intel on
+macos-15-intel and Apple Silicon on macos-15. This avoids shipping a mismatched
+FFmpeg executable. DMGs are unsigned until Developer ID and notarization
+credentials are deliberately configured.

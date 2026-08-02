@@ -3,8 +3,8 @@
 PhySynth Studio is an open-source desktop application for producing paired,
 annotated synthetic physics-video datasets with a locally installed Blender.
 
-This repository contains **M0–M16**: secure Blender discovery and execution,
-the Monaco custom-script workflow, experiment configuration, five deterministic real collision-physics templates, canonical publication, and synchronized dataset,
+This repository contains **M0–M17**: secure Blender discovery and execution,
+the Monaco custom-script workflow, experiment configuration, nine deterministic real rigid-body and causal templates, canonical publication, and synchronized dataset,
 frame, annotation, and temporal inspection. Every visible workspace is connected to a supported capability; every advertised
 physics template implements the complete dataset contract.
 
@@ -44,6 +44,7 @@ npm run test:script-validation
 npm run test:real-collision
 npm run test:real-collision-failure
 npm run test:gpu
+npm run test:real-collision -- --template=DOMINO_CHAIN_REACTION
 ```
 
 Run the no-Blender dataset integrations:
@@ -63,6 +64,19 @@ See [docs/application-guide.md](docs/application-guide.md), [docs/gpu-accelerati
 [docs/custom-script-editor.md](docs/custom-script-editor.md) for the current
 design.
 
+
+## macOS DMG
+
+Native Intel and Apple Silicon DMGs are built on GitHub Actions so Electron and
+the bundled FFmpeg executable match the target CPU. Run the **Build macOS DMG**
+workflow manually or push a version tag. Local macOS commands are:
+
+    npm ci
+    npm run check
+    npm run dist:mac -- --arm64
+
+Use --x64 on an Intel Mac. CI artifacts are unsigned development builds until
+Apple Developer ID signing and notarization credentials are configured.
 ## Frame convention
 
 All public frame identifiers are one-based and inclusive. Frame `1` corresponds

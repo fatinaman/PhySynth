@@ -1,8 +1,8 @@
 # PhySynth Project Status
 
-**Version:** 0.16.0
-**Completed:** M0-M16
-**Next:** non-collision mechanics templates and export formats
+**Version:** 0.17.0
+**Completed:** M0-M17
+**Next:** soft-body, fluid, granular, and richer causal-chain engines
 
 ## Current capabilities
 
@@ -24,8 +24,9 @@
 - Sequential dataset run and pair queue with progress, cancellation, logging,
   and injected-failure testing.
 - Selectable dummy contract worker and real Blender physics-template worker.
-- Five deterministic collision distributions—random, elastic, inelastic,
-  heavy-light momentum transfer, and head-on—plus real PNG/H.264 media,
+- Nine deterministic templates: five collision distributions plus Pendulum
+  Wrecking Ball, Tower Stability, Newton's Cradle, and Domino Chain Reaction;
+  all produce real PNG/H.264 media,
   effect-before-collision labels, stable IDs, transforms, velocities, boxes,
   and tracks.
 
@@ -33,6 +34,7 @@
   canonical annotation inspection, filtering, and validation.
 - Every visible workspace is functional: Generator, Templates, Annotations, and
   Settings compose the existing secure services without exposing generic APIs.
+- Native Intel and Apple Silicon DMG build automation on GitHub Actions.
 - Default-on GPU acceleration with Eevee sampling, Cycles OptiX/CUDA/HIP/Metal/oneAPI selection, NVENC, CPU fallback, and effective runtime metadata.
 
 ## Security boundary

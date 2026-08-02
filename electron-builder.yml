@@ -1,4 +1,4 @@
-﻿appId: io.physynth.studio
+appId: io.physynth.studio
 productName: PhySynth
 copyright: Copyright © 2026 PhySynth Contributors
 
@@ -42,4 +42,19 @@ nsis:
   shortcutName: PhySynth
   uninstallDisplayName: PhySynth
   deleteAppDataOnUninstall: false
+mac:
+  category: public.app-category.education
+  icon: build/icon.png
+  target:
+    - target: dmg
+  artifactName: ${productName}-${version}-macOS-${arch}.${ext}
 
+dmg:
+  title: ${productName} ${version}
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications

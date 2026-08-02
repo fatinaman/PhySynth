@@ -28,7 +28,9 @@ Save writes a sibling `.tmp` file and renames it. The renderer receives only
 validated configurations and has no generic filesystem API.
 
 Real generation accepts version 1.0.0 of RANDOM_COLLISION, ELASTIC_COLLISION,
-INELASTIC_COLLISION, MOMENTUM_TRANSFER, and HEAD_ON_COLLISION, paired with
+INELASTIC_COLLISION, MOMENTUM_TRANSFER, HEAD_ON_COLLISION,
+PENDULUM_WRECKING_BALL, TOWER_STABILITY, NEWTONS_CRADLE, and
+DOMINO_CHAIN_REACTION, paired with
 TEMPORAL_CAUSAL / EFFECT_BEFORE_CAUSE. The Templates page installs any
 supported source configuration. `CUSTOM_SCRIPT` remains fully supported for M4
 editing, validation, persistence, and future configuration, but is rejected by

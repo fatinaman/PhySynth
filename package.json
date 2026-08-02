@@ -1,6 +1,6 @@
 {
   "name": "physynth-studio",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "private": true,
   "description": "Portable research tooling for paired synthetic physics video datasets",
   "type": "module",
@@ -24,6 +24,7 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build",
     "dist:win": "node scripts/patch-electron-builder.cjs && npm run build && electron-builder --win nsis --x64",
+    "dist:mac": "npm run build && electron-builder --mac dmg",
     "dist:dir": "npm run build && electron-builder --dir --win --x64"
   },
   "dependencies": {

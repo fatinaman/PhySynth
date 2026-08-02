@@ -1,6 +1,6 @@
 # Application guide
 
-PhySynth 0.16 provides a complete UI for every visible workspace. Five production
+PhySynth 0.17 provides a complete UI for every visible workspace. Nine production
 physics templates create deterministic correct/incorrect video pairs with an
 effect-before-cause temporal violation.
 
@@ -14,8 +14,8 @@ effect-before-cause temporal violation.
 
 ## Generate a real dataset
 
-1. Open **Templates** and choose Random Collision, Elastic Collision, Inelastic
-   Collision, Heavy-Light Transfer, or Head-On Collision.
+1. Open **Templates** and choose a collision preset or a multi-object scene:
+   Pendulum Wrecking Ball, Tower Stability, Newton's Cradle, or Domino Chain Reaction.
 2. In **Generator**, set the dataset name, pair count, frame count, seed, and
    output folder. Use **Configure details** for FPS, resolution, render settings,
    split percentages, timing, and all other experiment fields.
@@ -36,7 +36,7 @@ samples. High resolutions and large pair counts can take substantially longer.
   shortcuts to generation or browsing.
 - **Generator:** readiness checks, quick experiment controls, output selection,
   real generation, contract testing, and current-run progress.
-- **Templates:** five production collision-physics distributions with complete
+- **Templates:** nine production rigid-body and causal distributions with complete
   paired-media, annotation, reproducibility, and publication contracts.
 - **Custom Script:** Monaco Python editing, native load/save, SHA-256 identity,
   Blender validation, cancellation, and complete logs.

@@ -43,16 +43,16 @@ test("same pair seed produces the same conservative collision scenario", () => {
   const second = createPairScenario(config, 1);
   assert.deepEqual(first, second);
   assert.equal(first.pair_id, "pair_000001");
-  assert.equal(first.objects[0].object_id, "object_001");
-  assert.equal(first.objects[1].object_id, "object_002");
+  assert.equal(first.objects[0]!.object_id, "object_001");
+  assert.equal(first.objects[1]!.object_id, "object_002");
   assert.ok(first.expected_collision_frame > first.violation.end_frame);
-  assert.ok(["cube", "sphere", "cylinder"].includes(first.objects[0].object_class));
+  assert.ok(["cube", "sphere", "cylinder"].includes(first.objects[0]!.object_class));
   assert.deepEqual(scenarioBaseInvariant(first), scenarioBaseInvariant(second));
 });
 
 test("physics template catalog produces distinct deterministic training distributions", () => {
-  assert.equal(PHYSICS_TEMPLATES.length, 5);
-  assert.equal(new Set(PHYSICS_TEMPLATES.map(({ id }) => id)).size, 5);
+  assert.equal(PHYSICS_TEMPLATES.length, 9);
+  assert.equal(new Set(PHYSICS_TEMPLATES.map(({ id }) => id)).size, 9);
   const scenarioFor = (templateId: PhysicsTemplateId) => {
     const base = collisionExperiment();
     return createPairScenario({
@@ -69,12 +69,30 @@ test("physics template catalog produces distinct deterministic training distribu
   const inelastic = scenarioFor("INELASTIC_COLLISION");
   const transfer = scenarioFor("MOMENTUM_TRANSFER");
   const headOn = scenarioFor("HEAD_ON_COLLISION");
+  const pendulum = scenarioFor("PENDULUM_WRECKING_BALL");
+  const tower = scenarioFor("TOWER_STABILITY");
+  const cradle = scenarioFor("NEWTONS_CRADLE");
+  const dominoes = scenarioFor("DOMINO_CHAIN_REACTION");
   assert.ok(elastic.objects.every(({ restitution }) => restitution >= 0.9));
   assert.ok(elastic.objects.every(({ object_class }) => object_class === "sphere"));
   assert.ok(inelastic.objects.every(({ restitution }) => restitution <= 0.12));
-  assert.ok(transfer.objects[0].mass > transfer.objects[1].mass * 3);
-  assert.ok(headOn.objects[0].initial_velocity[0] > 0);
-  assert.ok(headOn.objects[1].initial_velocity[0] < 0);
+  assert.ok(transfer.objects[0]!.mass > transfer.objects[1]!.mass * 3);
+  assert.ok(headOn.objects[0]!.initial_velocity[0] > 0);
+  assert.ok(headOn.objects[1]!.initial_velocity[0] < 0);
+  assert.equal(pendulum.scene_kind, "PENDULUM_WRECKING_BALL");
+  assert.equal(pendulum.objects.length, 7);
+  assert.equal(pendulum.objects[0]!.object_class, "sphere");
+  assert.equal(tower.scene_kind, "TOWER_STABILITY");
+  assert.equal(tower.objects.length, 8);
+  assert.equal(cradle.scene_kind, "NEWTONS_CRADLE");
+  assert.equal(cradle.objects.length, 5);
+  assert.ok(cradle.objects.every(({ object_class }) => object_class === "sphere"));
+  assert.equal(dominoes.scene_kind, "DOMINO_CHAIN_REACTION");
+  assert.equal(dominoes.objects.length, 8);
+  assert.deepEqual(
+    dominoes.objects.map(({ object_id }) => object_id),
+    Array.from({ length: 8 }, (_, index) => "object_" + String(index + 1).padStart(3, "0")),
+  );
   for (const template of PHYSICS_TEMPLATES) {
     const scenario = scenarioFor(template.id);
     assert.equal(scenario.generator_id, template.id);
@@ -97,7 +115,7 @@ test("incompatible effect-before-collision windows are rejected", () => {
   };
   assert.throws(
     () => createPairScenario(incompatible, 1),
-    /requires the selected violation window to end before collision/,
+    /requires the selected violation window to end before cause/,
   );
 });
 

@@ -158,6 +158,276 @@ def _configure_scene(scene: bpy.types.Scene, scenario: dict[str, Any]) -> dict[s
     scene.camera = camera
     return runtime
 
+def _trajectory_state(
+    spec: dict[str, Any],
+    location: list[float] | None = None,
+    velocity: list[float] | None = None,
+    angle_y: float = 0.0,
+    angular_y: float = 0.0,
+) -> dict[str, Any]:
+    return {
+        "location": list(location or spec["initial_location"]),
+        "rotation": [math.cos(angle_y / 2), 0.0, math.sin(angle_y / 2), 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "velocity": list(velocity or [0.0, 0.0, 0.0]),
+        "angular_velocity": [0.0, angular_y, 0.0],
+    }
+
+
+def _simulate_pendulum(
+    scenario: dict[str, Any],
+    invalid: bool,
+) -> tuple[list[dict[str, Any]], int]:
+    cause = scenario["expected_collision_frame"]
+    observed = scenario["violation"]["observed_effect_frame"]
+    fps = scenario["fps"]
+    ball = scenario["objects"][0]
+    blocks = scenario["objects"][1:]
+    pivot_x, pivot_z, length = -0.3, 4.0, 3.0
+    trajectory = []
+    for frame in range(1, scenario["frame_count"] + 1):
+        if frame <= cause:
+            progress = (frame - 1) / max(1, cause - 1)
+            theta = -1.2 * (1.0 - progress)
+            theta_rate = 1.2 * fps / max(1, cause - 1)
+        else:
+            theta = min(0.52, (frame - cause) * 0.045)
+            theta_rate = 0.045 * fps if theta < 0.52 else 0.0
+        ball_location = [
+            pivot_x + length * math.sin(theta),
+            0.0,
+            pivot_z - length * math.cos(theta),
+        ]
+        ball_velocity = [
+            length * math.cos(theta) * theta_rate,
+            0.0,
+            length * math.sin(theta) * theta_rate,
+        ]
+        states = [
+            _trajectory_state(ball, ball_location, ball_velocity, theta, theta_rate)
+        ]
+        for block_index, spec in enumerate(blocks):
+            onset = (
+                observed + block_index
+                if invalid
+                else cause + 1 + block_index
+            )
+            elapsed = max(0.0, (frame - onset) / fps)
+            if frame < onset:
+                states.append(_trajectory_state(spec))
+                continue
+            direction = 1.0 + 0.12 * block_index
+            floor_z = spec["dimensions"][2] / 2
+            location = [
+                spec["initial_location"][0] + direction * 2.2 * elapsed,
+                spec["initial_location"][1] + (0.12 if block_index % 2 else -0.12) * elapsed,
+                max(
+                    floor_z,
+                    spec["initial_location"][2]
+                    + 0.7 * elapsed
+                    - 4.905 * elapsed * elapsed,
+                ),
+            ]
+            angle = min(1.45, elapsed * (2.2 + 0.15 * block_index))
+            states.append(
+                _trajectory_state(
+                    spec,
+                    location,
+                    [direction * 2.2, 0.0, 0.7 - 9.81 * elapsed],
+                    angle,
+                    2.2,
+                )
+            )
+        trajectory.append({"frame": frame, "objects": states})
+    return trajectory, cause
+
+
+def _simulate_tower(
+    scenario: dict[str, Any],
+    invalid: bool,
+) -> tuple[list[dict[str, Any]], int]:
+    cause = scenario["expected_collision_frame"]
+    observed = scenario["violation"]["observed_effect_frame"]
+    fps = scenario["fps"]
+    nudger = scenario["objects"][0]
+    blocks = scenario["objects"][1:]
+    start_x = nudger["initial_location"][0]
+    contact_x = -0.35
+    trajectory = []
+    for frame in range(1, scenario["frame_count"] + 1):
+        travel = min(1.0, (frame - 1) / max(1, cause - 1))
+        x = start_x + (contact_x - start_x) * travel
+        if frame > cause:
+            x += (frame - cause) * 1.1 / fps
+        nudger_velocity = [
+            (contact_x - start_x) * scenario["fps"] / max(1, cause - 1),
+            0.0,
+            0.0,
+        ]
+        states = [
+            _trajectory_state(
+                nudger,
+                [x, 0.0, nudger["initial_location"][2]],
+                nudger_velocity,
+                -x * 0.5,
+                -nudger_velocity[0] * 0.5,
+            )
+        ]
+        for level, spec in enumerate(blocks):
+            onset = (
+                observed + level
+                if invalid
+                else cause + 1 + level
+            )
+            elapsed = max(0.0, (frame - onset) / fps)
+            if frame < onset:
+                states.append(_trajectory_state(spec))
+                continue
+            direction = -1.0 if level % 3 == 0 else 1.0
+            angle = direction * min(1.5, elapsed * (1.3 + level * 0.18))
+            floor_z = spec["dimensions"][2] / 2
+            location = [
+                spec["initial_location"][0] + direction * elapsed * (0.35 + level * 0.12),
+                spec["initial_location"][1] + math.sin(level) * elapsed * 0.2,
+                max(
+                    floor_z,
+                    spec["initial_location"][2] - 2.6 * elapsed * elapsed,
+                ),
+            ]
+            states.append(
+                _trajectory_state(
+                    spec,
+                    location,
+                    [direction * (0.35 + level * 0.12), 0.0, -5.2 * elapsed],
+                    angle,
+                    direction * (1.3 + level * 0.18),
+                )
+            )
+        trajectory.append({"frame": frame, "objects": states})
+    return trajectory, cause
+
+
+def _simulate_cradle(
+    scenario: dict[str, Any],
+    invalid: bool,
+) -> tuple[list[dict[str, Any]], int]:
+    cause = scenario["expected_collision_frame"]
+    observed = scenario["violation"]["observed_effect_frame"]
+    fps = scenario["fps"]
+    specs = scenario["objects"]
+    rest_x = [spec["initial_location"][0] for spec in specs]
+    rest_x[0] = -0.64
+    pivot_z, length = 3.0, 1.2
+    trajectory = []
+    for frame in range(1, scenario["frame_count"] + 1):
+        states = []
+        progress = min(1.0, (frame - 1) / max(1, cause - 1))
+        incoming_angle = -0.9 * (1.0 - progress)
+        incoming_rate = 0.9 * fps / max(1, cause - 1) if frame <= cause else 0.0
+        incoming_location = [
+            rest_x[0] + length * math.sin(incoming_angle),
+            0.0,
+            pivot_z - length * math.cos(incoming_angle),
+        ]
+        states.append(
+            _trajectory_state(
+                specs[0],
+                incoming_location,
+                [length * math.cos(incoming_angle) * incoming_rate, 0.0, 0.0],
+                incoming_angle,
+                incoming_rate,
+            )
+        )
+        outgoing_onset = observed if invalid else cause + 1
+        for index, spec in enumerate(specs[1:], start=1):
+            if index != len(specs) - 1 or frame < outgoing_onset:
+                states.append(
+                    _trajectory_state(
+                        spec,
+                        [rest_x[index], 0.0, pivot_z - length],
+                    )
+                )
+                continue
+            elapsed_frames = frame - outgoing_onset
+            outgoing_angle = min(0.9, elapsed_frames * 0.065)
+            outgoing_rate = 0.065 * fps if outgoing_angle < 0.9 else 0.0
+            location = [
+                rest_x[index] + length * math.sin(outgoing_angle),
+                0.0,
+                pivot_z - length * math.cos(outgoing_angle),
+            ]
+            states.append(
+                _trajectory_state(
+                    spec,
+                    location,
+                    [length * math.cos(outgoing_angle) * outgoing_rate, 0.0, 0.0],
+                    outgoing_angle,
+                    outgoing_rate,
+                )
+            )
+        trajectory.append({"frame": frame, "objects": states})
+    return trajectory, cause
+
+
+def _simulate_dominoes(
+    scenario: dict[str, Any],
+    invalid: bool,
+) -> tuple[list[dict[str, Any]], int]:
+    cause = scenario["expected_collision_frame"]
+    observed = scenario["violation"]["observed_effect_frame"]
+    fps = scenario["fps"]
+    trajectory = []
+    for frame in range(1, scenario["frame_count"] + 1):
+        states = []
+        for index, spec in enumerate(scenario["objects"]):
+            if index == 0:
+                onset = cause - 3
+            elif invalid:
+                onset = observed + (index - 1) * 2
+            else:
+                onset = cause + 1 + (index - 1) * 2
+            elapsed = max(0.0, (frame - onset) / fps)
+            angle = min(1.48, elapsed * 7.2) if frame >= onset else 0.0
+            half_height = spec["dimensions"][2] / 2
+            half_width = spec["dimensions"][0] / 2
+            location = [
+                spec["initial_location"][0]
+                + half_height * math.sin(angle)
+                - half_width * (1.0 - math.cos(angle)),
+                spec["initial_location"][1],
+                max(
+                    half_width,
+                    half_height * math.cos(angle) + half_width * math.sin(angle),
+                ),
+            ]
+            states.append(
+                _trajectory_state(
+                    spec,
+                    location,
+                    [0.0, 0.0, 0.0],
+                    angle,
+                    7.2 if 0.0 < angle < 1.48 else 0.0,
+                )
+            )
+        trajectory.append({"frame": frame, "objects": states})
+    return trajectory, cause
+
+
+def _simulate_structured(
+    scenario: dict[str, Any],
+    invalid: bool,
+) -> tuple[list[dict[str, Any]], int]:
+    kind = scenario["scene_kind"]
+    if kind == "PENDULUM_WRECKING_BALL":
+        return _simulate_pendulum(scenario, invalid)
+    if kind == "TOWER_STABILITY":
+        return _simulate_tower(scenario, invalid)
+    if kind == "NEWTONS_CRADLE":
+        return _simulate_cradle(scenario, invalid)
+    if kind == "DOMINO_CHAIN_REACTION":
+        return _simulate_dominoes(scenario, invalid)
+    raise ValueError(f"Unsupported structured scene kind: {kind}")
+
 def _simulate_correct(scenario: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
     scene = _clear()
     _configure_scene(scene, scenario)
@@ -376,21 +646,40 @@ def _render_variant(
     return frame_annotations, render_runtime
 
 
-def _events(cause: int, effect: int, invalid: bool) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def _events(
+    scenario: dict[str, Any],
+    cause: int,
+    effect: int,
+    invalid: bool,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    effect_participant = (
+        scenario["objects"][-1]["object_id"]
+        if scenario["scene_kind"] == "NEWTONS_CRADLE"
+        else scenario["objects"][1]["object_id"]
+    )
     events = [
         {
             "event_id": "event_collision_001",
             "type": "COLLISION",
             "frame": cause,
-            "participants": ["object_001", "object_002"],
-            "metadata": {"contact_verified": True},
+            "participants": [
+                scenario["objects"][0]["object_id"],
+                scenario["objects"][1]["object_id"],
+            ],
+            "metadata": {
+                "contact_verified": True,
+                "scene_kind": scenario["scene_kind"],
+            },
         },
         {
             "event_id": "event_response_001",
             "type": "OBJECT_RESPONSE",
             "frame": effect,
-            "participants": ["object_002"],
-            "metadata": {"intervention": invalid},
+            "participants": [effect_participant],
+            "metadata": {
+                "intervention": invalid,
+                "scene_kind": scenario["scene_kind"],
+            },
         },
     ]
     relationship = {
@@ -446,7 +735,7 @@ def _annotation(
                 entry["visible"] = state["visible"]
             entries.append(entry)
         filtered_frames.append({"frame": frame["frame"], "objects": entries})
-    events, relationships = _events(cause_frame, effect_frame, invalid)
+    events, relationships = _events(scenario, cause_frame, effect_frame, invalid)
     source = Path(__file__).read_bytes()
     config = job["experiment_config"]
     return {
@@ -512,9 +801,18 @@ def generate_pair(job: dict[str, Any], emit) -> None:
     staging = Path(job["staging_directory"])
     scenario = json.loads(Path(job["script_path"]).read_text(encoding="utf-8"))
     emit(job_id, "SIMULATION_STARTED")
-    correct, correct_collision = _simulate_correct(scenario)
-    incorrect, incorrect_collision = _incorrect_trajectory(correct, scenario)
-    emit(job_id, "SCENARIO_READY", collision_frame=correct_collision)
+    if scenario["scene_kind"] == "TWO_BODY_COLLISION":
+        correct, correct_collision = _simulate_correct(scenario)
+        incorrect, incorrect_collision = _incorrect_trajectory(correct, scenario)
+    else:
+        correct, correct_collision = _simulate_structured(scenario, False)
+        incorrect, incorrect_collision = _simulate_structured(scenario, True)
+    emit(
+        job_id,
+        "SCENARIO_READY",
+        collision_frame=correct_collision,
+        scene_kind=scenario["scene_kind"],
+    )
     outputs = {}
     for variant, trajectory, cause, effect in (
         ("correct", correct, correct_collision, correct_collision + 1),

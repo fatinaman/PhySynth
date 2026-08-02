@@ -14,7 +14,7 @@ export interface DatasetRunRequest {
 export type CollisionShape = "cube" | "sphere" | "cylinder";
 
 export interface ScenarioObject {
-  readonly object_id: "object_001" | "object_002";
+  readonly object_id: string;
   readonly object_class: CollisionShape;
   readonly dimensions: readonly [number, number, number];
   readonly initial_location: readonly [number, number, number];
@@ -37,13 +37,13 @@ export interface ViolationScenario {
 export interface PairScenarioConfig {
   readonly schema_version: "1.0";
   readonly generator_id: PhysicsTemplateId;
-  readonly generator_version: "1.2.0";
+  readonly generator_version: "2.0.0";
   readonly pair_id: string;
   readonly pair_seed: number;
   readonly frame_count: number;
   readonly fps: number;
   readonly resolution: { readonly width: number; readonly height: number };
-  readonly objects: readonly [ScenarioObject, ScenarioObject];
+  readonly objects: readonly ScenarioObject[];
   readonly gravity: readonly [0, 0, number];
   readonly camera: {
     readonly location: readonly [number, number, number];
@@ -62,6 +62,7 @@ export interface PairScenarioConfig {
     readonly codec: "H264";
     readonly use_gpu: boolean;
   };
+  readonly scene_kind: "TWO_BODY_COLLISION" | "PENDULUM_WRECKING_BALL" | "TOWER_STABILITY" | "NEWTONS_CRADLE" | "DOMINO_CHAIN_REACTION";
   readonly expected_collision_frame: number;
   readonly violation: ViolationScenario;
   readonly selected_annotations: readonly AnnotationId[];

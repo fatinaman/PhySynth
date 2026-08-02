@@ -41,7 +41,7 @@ test("collision scenarios preserve engine, samples, and GPU preference", () => {
   config.render = { ...config.render, engine: "CYCLES", samples: 19, useGpu: false };
   const scenario = createPairScenario(config, 1);
   assert.deepEqual(scenario.render, { engine: "CYCLES", samples: 19, codec: "H264", use_gpu: false });
-  assert.equal(scenario.generator_version, "1.2.0");
+  assert.equal(scenario.generator_version, "2.0.0");
 });
 
 test("NVENC is preferred only when GPU use and encoder availability agree", () => {

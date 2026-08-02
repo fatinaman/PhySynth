@@ -41,3 +41,16 @@ test("sandboxed preload is bundled as CommonJS for packaged Electron", async () 
   assert.match(main, /\.\.\/preload\/index\.cjs/);
   assert.doesNotMatch(main, /\.\.\/preload\/index\.mjs/);
 });
+
+test("macOS packaging builds native DMGs without weakening Electron boundaries", async () => {
+  const builder = await read("electron-builder.yml");
+  const workflow = await read(".github/workflows/build-macos.yml");
+  const packageJson = JSON.parse(await read("package.json"));
+  assert.match(builder, /target:\s*dmg/);
+  assert.match(workflow, /arch:\s*x64/);
+  assert.match(workflow, /arch:\s*arm64/);
+  assert.match(workflow, /macos-15-intel/);
+  assert.match(workflow, /runner:\s*macos-15/);
+  assert.match(workflow, /CSC_IDENTITY_AUTO_DISCOVERY:\s*"false"/);
+  assert.equal(packageJson.scripts["dist:mac"], "npm run build && electron-builder --mac dmg");
+});

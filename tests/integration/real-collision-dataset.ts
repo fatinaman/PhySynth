@@ -153,7 +153,7 @@ if (installation === null) {
       const pairDirectory = join(datasetDirectory, "samples", pairId);
       const parameters = JSON.parse(
         await readFile(join(pairDirectory, "parameters.json"), "utf8"),
-      ) as { pair_seed: number; camera: unknown; light: unknown };
+      ) as { pair_seed: number; camera: unknown; light: unknown; objects: { object_id: string }[] };
       for (const variant of ["correct", "incorrect"] as const) {
         const variantDirectory = join(pairDirectory, variant);
         assert.ok((await stat(join(variantDirectory, "video.mp4"))).size > 1_024);
@@ -196,7 +196,7 @@ if (installation === null) {
         };
         assert.deepEqual(
           annotation.objects.map(({ object_id }) => object_id),
-          ["object_001", "object_002"],
+          parameters.objects.map(({ object_id }) => object_id),
         );
         assert.equal(annotation.frames.length, totalFrames);
         assert.equal(annotation.reproducibility.pair_seed, parameters.pair_seed);

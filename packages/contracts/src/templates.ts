@@ -34,6 +34,34 @@ export const PHYSICS_TEMPLATES = [
     shortDescription: "Two bodies approach one another with opposing initial velocities.",
     focus: ["Relative velocity", "Bidirectional motion", "Collision response"],
   },
+  {
+    id: "PENDULUM_WRECKING_BALL",
+    version: "1.0.0",
+    name: "Pendulum Wrecking Ball",
+    shortDescription: "A heavy swinging sphere transfers energy into a block wall.",
+    focus: ["Pendulum energy", "Impulse transfer", "Structural collapse"],
+  },
+  {
+    id: "TOWER_STABILITY",
+    version: "1.0.0",
+    name: "Tower Stability & Base Nudge",
+    shortDescription: "Stacked blocks respond to a lateral impulse at the tower base.",
+    focus: ["Center of mass", "Torque", "Progressive collapse"],
+  },
+  {
+    id: "NEWTONS_CRADLE",
+    version: "1.0.0",
+    name: "Multi-Ball Newton's Cradle",
+    shortDescription: "Five suspended spheres propagate an elastic impulse through a chain.",
+    focus: ["Momentum conservation", "Elastic impulse", "Chain response"],
+  },
+  {
+    id: "DOMINO_CHAIN_REACTION",
+    version: "1.0.0",
+    name: "Domino Chain Reaction",
+    shortDescription: "A deterministic domino sequence tests long-horizon causal propagation.",
+    focus: ["Causal chains", "Contact propagation", "Failure timing"],
+  },
 ] as const;
 
 export type PhysicsTemplateId = (typeof PHYSICS_TEMPLATES)[number]["id"];
